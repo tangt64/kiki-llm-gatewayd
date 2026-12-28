@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -46,7 +48,19 @@ func main() {
 	chatDir := flag.String("chat-dir", "kiki-chat", "persistent chat session directory (empty disables storage)")
 	modelStateDir := flag.String("model-state-dir", "kiki-model-state", "persistent managed model state directory (empty disables restoration)")
 	local := flag.Bool("local-ui", false, "trust same-origin browser requests on a private loopback listener")
+	cert := flag.String("tls-cert", "", "HTTPS certificate PEM")
+	key := flag.String("tls-key", "", "HTTPS key PEM")
+	demo := flag.String("demo-listen", "", "optional loopback HTTP viewer for a local TLS gateway")
+	auto := flag.Bool("tls-auto", false, "issue and renew a gateway certificate")
+	name := flag.String("tls-name", "", "reachable certificate DNS name or IP for agents")
+	lifetime := flag.Duration("tls-lifetime", 90*24*time.Hour, "automatic leaf certificate lifetime")
 	flag.Parse()
+	if *auto && (*cert != "" || *key != "") {
+		log.Fatal("choose either automatic or manual TLS")
+	}
+	if (*cert == "") != (*key == "") {
+		log.Fatal("both TLS files required")
+	}
 	if *local {
 		host, _, err := net.SplitHostPort(*addr)
 		if err != nil || !net.ParseIP(host).IsLoopback() {
@@ -453,12 +467,59 @@ func main() {
 	}
 	mux.HandleFunc("GET /v1/models", forward)
 	mux.HandleFunc("POST /v1/chat/completions", forward)
-	server := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	server := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 5 * time.Second, TLSConfig: &tls.Config{MinVersion: tls.VersionTLS13}}
+
+	security, err := newSecurity(*modelStateDir, workerToken, reg)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer security.close()
+	if *auto {
+		manager, e := automaticTLS(*modelStateDir, *addr, *name, *lifetime)
+		if e != nil {
+			log.Fatal(e)
+		}
+		security.certs = manager
+		server.TLSConfig.GetCertificate = manager.get
+		go manager.run(ctx)
+		log.Printf("automatic TLS for %s, CA SHA-256 %s", manager.origin, digest(string(manager.ca.Raw)))
+	} else if *cert != "" {
+		pair, e := tls.LoadX509KeyPair(*cert, *key)
+		if e != nil {
+			log.Fatal(e)
+		}
+		pair.Leaf, e = x509.ParseCertificate(pair.Certificate[0])
+		if e != nil {
+			log.Fatal(e)
+		}
+		security.certs = &certificateManager{current: &pair}
+		server.TLSConfig.Certificates = []tls.Certificate{pair}
+	}
+	server.Handler = security.wrap(server.Handler)
 	if *local {
-		server.Handler = localUI(mux, *addr, workerToken, apiToken)
+		server.Handler = localUI(server.Handler, *addr, workerToken, apiToken)
+	}
+	if *demo != "" {
+		host, _, e := net.SplitHostPort(*demo)
+		if e != nil || !net.ParseIP(host).IsLoopback() || !*local || security.certs == nil {
+			log.Fatal("demo requires TLS, -local-ui and loopback")
+		}
+		view := &http.Server{Addr: *demo, Handler: demoUI(server.Handler, *demo, workerToken, apiToken), ReadHeaderTimeout: 5 * time.Second}
+		defer view.Close()
+		go func() {
+			if e := view.ListenAndServe(); e != nil && !errors.Is(e, http.ErrServerClosed) {
+				log.Fatal(e)
+			}
+		}()
 	}
 	done := make(chan error, 1)
-	go func() { done <- server.ListenAndServe() }()
+	go func() {
+		if security.certs != nil {
+			done <- server.ListenAndServeTLS("", "")
+		} else {
+			done <- server.ListenAndServe()
+		}
+	}()
 	log.Printf("gateway listening on %s", *addr)
 	select {
 	case err := <-done:

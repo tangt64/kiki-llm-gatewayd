@@ -2,6 +2,14 @@
 
 [한국어](PROGRESS.md) · **English**
 
+## beta.2 · Automatic certificate validation
+
+Windows passed `python scripts/test_secure_rpc.py bin/beta2 bin/beta-ci.gguf --ui --auto` without passing the agent an endpoint, host ID, CA file or identity path. With a 60-second test lifetime, expiry advanced from 12:57:52 UTC to 12:58:34 UTC after 42 seconds. The leaf fingerprint changed and the CA stayed the same. Six-layer stories15M CPU RPC produced 32→8 and 33→8 tokens before and after renewal. Chrome verified issuance mode, expiry, renewal schedule, icon loading, grant creation and revocation using a verified server key in a temporary profile. Manual PEM also passed Chrome and 32→8 token inference. Go tests and vet passed. Separate physical hosts remain untested.
+
+## v0.20.0-beta.2 · Local validation
+
+Ran `scripts/test_secure_rpc.py bin/beta2 bin/beta-ci.gguf --ui` on one Windows PC with a temporary certificate and llama.cpp b9400. All six stories15M.gguf layers ran on beta2-cpu with one active TLS 1.3 RPC stream, 32 input and 8 output tokens. Revoking before unload removed the node and worker. Chrome verified TLS status, issuance, revocation and secret clearing. Go tests, vet and JS syntax checks passed. Tests covered expiry, replay, HTTP and cross-host rejection and persistent revocation after reopening the store. Built Windows ZIP and Linux amd64 TAR.GZ packages and verified checksums. A fresh Windows ZIP passed the legacy HTTP local smoke test with 32 input and 8 output tokens. Linux execution, separate physical hosts, GPUs and Podman were outside this run.
+
 ## 2026-12-28 · Beta P0 verification complete
 
 [GitHub Actions #52228412789](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52228412789) (d2888a8) passed Go tests and vet, JS checks, both builds and fresh CPU inference on Ubuntu 24.04 and in an offline Podman python:3.12-trixie container. The CI Windows ZIP passed locally. All three checked UI version, anonymous admin HTTP 401, worker registration, stories15M.gguf inference (32 prompt and 8 completion tokens, b9400-c8914ad4f) and unloading. Rocky-9 WSL timed out and was left running. GPU and host reboot tests were outside this run.

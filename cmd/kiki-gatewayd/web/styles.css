@@ -256,3 +256,5 @@ body:has(#dashboard:not([hidden])) #menu-toggle{display:block;padding:5px 9px}
 
 #worker-settings{border:1px solid #d5deeb;border-radius:14px;padding:24px;max-width:min(430px,90vw);color:#18263c}#worker-settings::backdrop{background:#0d182960}#worker-settings-form{display:grid;gap:16px}#worker-settings-form label{display:grid;gap:6px}#worker-settings-form [hidden]{display:none}#worker-settings-form .tools{justify-content:flex-end}#managed-table button{white-space:nowrap}
 .wordmark img,.top b img,.login h1 img{vertical-align:middle;margin-right:4px}.top b img{width:25px;height:25px}
+
+#tls-details{padding:12px 0}#tls-fingerprint{overflow-wrap:anywhere;white-space:normal}#tls-details summary{cursor:pointer;margin:8px 0}

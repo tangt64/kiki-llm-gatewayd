@@ -205,3 +205,10 @@ func (reg *Registry) RegisterNodes(mux *http.ServeMux, token string, now func() 
 		w.WriteHeader(status)
 	})
 }
+
+// ForgetNode removes inventory immediately when a node credential is revoked.
+func (reg *Registry) ForgetNode(host string) {
+	reg.mu.Lock()
+	defer reg.mu.Unlock()
+	delete(reg.nodes, strings.ToLower(host))
+}

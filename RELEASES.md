@@ -2,6 +2,12 @@
 
 **한국어** · [English](RELEASES.en.md)
 
+**beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
+
+## v0.20.0-beta.2 · 공개 베타
+
+[보안 가입](BETA.md), TLS 1.3 RPC, 노드별 연결 상태 및 즉시 폐기를 추가했다. Windows CPU 실추론과 Chrome 검증 완료. [릴리즈](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)
+
 **v0.20.0-beta.1 · Apache-2.0** — [GitHub Actions #52228412789](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52228412789) 산출물에 분리 서명을 적용했다. [SHA256SUMS](docs/releases/v0.20.0-beta.1/SHA256SUMS) 및 같은 폴더의 검증 파일에 CI 압축 파일 두 개를 추가한 뒤 아래 명령으로 확인한다. Windows Authenticode 서명은 포함하지 않는다.
 
 `python scripts/verify_release.py docs/releases/v0.20.0-beta.1 056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709`

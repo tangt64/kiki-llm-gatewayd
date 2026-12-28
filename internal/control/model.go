@@ -264,7 +264,12 @@ func (m *ModelManager) startLocked(ctx context.Context, req ModelRequest) (Model
 	m.done = make(chan struct{})
 	done := m.done
 	go func() { _ = cmd.Wait(); releaseProcess(); close(done) }()
-	readyCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
+	// Include an allowance for transferring the GGUF over a TLS RPC link.
+	budget := 90 * time.Second
+	if info, e := os.Stat(path); e == nil {
+		budget = modelStartupBudget(info.Size())
+	}
+	readyCtx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
@@ -584,4 +589,8 @@ func (s *modelSession) modelHash(ctx context.Context, path string) (string, erro
 		s.digest = digest
 	}
 	return digest, nil
+}
+
+func modelStartupBudget(size int64) time.Duration {
+	return 90*time.Second + time.Duration(min(int64(510), max(int64(0), size)/(24<<20)))*time.Second
 }

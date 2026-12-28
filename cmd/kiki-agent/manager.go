@@ -133,7 +133,9 @@ func (m *manager) start(ctx context.Context, c *child) error {
 	args := []string{"-agent-managed", "-gateway", m.gateway, "-host-id", m.host, "-id", c.ID, "-rpc", c.rpc, "-device", c.Device}
 	_, rpcPort, _ := net.SplitHostPort(c.rpc)
 	port, _ := strconv.Atoi(rpcPort)
-	args = append(args, "-serve", net.JoinHostPort(m.bind, strconv.Itoa(m.serve+port-m.base)), "-deploy-dir", m.cache, "-deploy-cache-mib", strconv.FormatInt(m.cacheLimit, 10), "-deploy-reserve-mib", strconv.FormatInt(m.reserve, 10))
+	if !strings.HasPrefix(os.Getenv("KIKI_WORKER_TOKEN"), "node_") {
+		args = append(args, "-serve", net.JoinHostPort(m.bind, strconv.Itoa(m.serve+port-m.base)), "-deploy-dir", m.cache, "-deploy-cache-mib", strconv.FormatInt(m.cacheLimit, 10), "-deploy-reserve-mib", strconv.FormatInt(m.reserve, 10))
+	}
 	if c.Device == "CPU" {
 		args = append(args, "-rpc-threads", strconv.Itoa(c.Threads), "-cpu-quota-mib", strconv.FormatInt(c.Limit, 10))
 	}

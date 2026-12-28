@@ -58,3 +58,15 @@ func TestLocalUI(t *testing.T) {
 		}), addr, "a", "b").ServeHTTP(httptest.NewRecorder(), r)
 	}
 }
+
+func TestDemoManagementReadOnly(t *testing.T) {
+	handler := demoUI(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) }), "127.0.0.1:25880", "admin", "infer")
+	for _, method := range []string{"POST", "PUT", "DELETE", "PATCH"} {
+		r := httptest.NewRequest(method, "http://127.0.0.1:25880/internal/models", nil)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, r)
+		if w.Code != 403 {
+			t.Fatal(method, w.Code)
+		}
+	}
+}

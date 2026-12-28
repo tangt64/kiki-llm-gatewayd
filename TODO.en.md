@@ -2,11 +2,22 @@
 
 [한국어](TODO.md) · **English**
 
+## Certificate operations
+
+- [x] Automatic server issuance and renewal, single-token join and console expiry display
+- [ ] Rehearse root CA replacement and multi-host failure recovery
+
+## v0.20.0-beta.2
+
+- [x] Host-bound enrollment, reverse TLS 1.3 RPC and security UI tests
+- [ ] Test physical network outages, reconnects and certificate rotation
+- [ ] Scope direct deployment and central runtime sync for enrolled nodes
+
 ## Before distributing v0.20.0-beta.1
 
 - [x] Apache-2.0, third-party notices and detached signatures
 - [x] GitHub Actions on Ubuntu 24.04 and Podman CPU inference
-- [ ] Before expanding LAN support, scope node enrollment tokens, protect RPC transport and run extended recovery tests across physical nodes.
+- [ ] Run extended recovery tests across physical nodes.
 
 [Overview](README.en.md) · [Architecture](ARCHITECTURE.en.md) · [Progress](PROGRESS.en.md) · [Roadmap](TODO.en.md) · [Releases](RELEASES.en.md)
 

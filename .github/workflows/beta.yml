@@ -26,6 +26,13 @@ jobs:
           curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b9400/llama-b9400-bin-ubuntu-x64.tar.gz -o bin/runtime.tar.gz
       - name: Linux CPU inference
         run: python3 scripts/smoke_beta.py bin/releases/*/*-linux-amd64.tar.gz --model bin/test.gguf --runtime-file bin/runtime.tar.gz
+      - name: TLS enrollment, certificate rotation and RPC inference
+        run: |
+          echo '48a6e10175d3152ee76dc8c7a9c591a72700addc8b833c118621227909541a89  bin/runtime.tar.gz' | sha256sum -c -
+          mkdir bin/llama
+          tar xzf bin/runtime.tar.gz --strip-components=1 -C bin/llama
+          export PATH="$PWD/bin/llama:$PATH" LD_LIBRARY_PATH="$PWD/bin/llama"
+          python3 scripts/test_secure_rpc.py bin/releases/*/*-linux-amd64 bin/test.gguf --auto
       - name: Podman CPU inference
         if: success() || failure()
         run: |

@@ -94,3 +94,11 @@ func TestRestoreWaitAndExplicitStop(t *testing.T) {
 		t.Fatal("explicitly stopped model restored")
 	}
 }
+
+func TestStartupBudget(t *testing.T) {
+	for size, want := range map[int64]time.Duration{0: 90 * time.Second, 5027783488: 289 * time.Second, 100 << 30: 10 * time.Minute} {
+		if got := modelStartupBudget(size); got != want {
+			t.Fatalf("%d bytes: %s", size, got)
+		}
+	}
+}

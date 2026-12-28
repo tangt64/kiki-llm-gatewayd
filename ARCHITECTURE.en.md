@@ -2,6 +2,16 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
+## Private CA and live certificate rotation
+
+`-tls-auto` persists a P-256 CA and server key pair under the state directory’s `tls` folder. Invitations contain the configured HTTPS origin, host ID, public CA and a nonce. Agents and workers validate hostname and chain against a dedicated trust pool. Node authentication uses the existing per-node bearer credential. After two thirds of the lifetime the gateway persists a fresh server key and certificate for new handshakes. Renewal failure keeps the previous certificate until expiry and is reported in the UI. Manual PEM and automatic TLS are mutually exclusive.
+
+## v0.20.0-beta.2 · Node identity and RPC transport
+
+`/internal/enrollment` is admin-only. Exchange a host-bound single-use grant before expiry over HTTPS at `/internal/enroll`. The gateway stores SHA-256 digests and state in `enrollment.json` under `-model-state-dir`, or in memory when that directory setting is empty. Credentials authorize only that host’s inventory, worker heartbeat, departure and tunnel.
+
+Workers verify the gateway certificate and open `/internal/rpc` using HTTP/1.1 Upgrade over TLS 1.3. Only the loopback legs at each end carry plaintext. Workers replenish idle streams. The gateway tracks active streams and the most recent connection. Authentication combines a server certificate and a per-node bearer credential. Revocation closes pending and active streams and removes inventory and workers.
+
 ## Beta signature verification
 
 After verifying the GitHub artifact digest, a non-exportable Windows CNG RSA-3072 key signed both archives, release.json and SHA256SUMS separately with SHA-256. OpenSSL verified all four signatures and rejected a modified input. CI receives no private key.

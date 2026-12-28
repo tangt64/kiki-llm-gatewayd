@@ -147,6 +147,15 @@ func run() error {
 		*rpc = *serve
 	} else {
 		cmd := exec.CommandContext(ctx, *executable, args...)
+		// rpc-server is a separate process and needs no control-plane credentials.
+		for _, entry := range os.Environ() {
+			k, _, _ := strings.Cut(entry, "=")
+			switch strings.ToUpper(k) {
+			case "KIKI_WORKER_TOKEN", "KIKI_API_TOKEN", "KIKI_JOIN_TOKEN", "KIKI_NODE_FILE", "HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "KIKI_UPSTREAM_TOKEN":
+				continue
+			}
+			cmd.Env = append(cmd.Env, entry)
+		}
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		release, err := control.StartOwned(cmd)
 		if err != nil {
@@ -155,6 +164,17 @@ func run() error {
 		defer release()
 		exited = make(chan error, 1)
 		go func() { exited <- cmd.Wait() }()
+	}
+	client := &http.Client{Timeout: 2 * time.Second}
+	if strings.HasPrefix(token, "node_") {
+		if !*managed || direct || !net.ParseIP(addr).IsLoopback() || !strings.HasPrefix(*gateway, "https://") || *serve != "" {
+			return fmt.Errorf("invalid secure worker settings")
+		}
+		client, err = control.NodeClient()
+		if err != nil {
+			return err
+		}
+		go control.ReverseRPC(ctx, client, *gateway, *id, instance, token, *rpc)
 	}
 	defer func() {
 		stop()
@@ -170,12 +190,11 @@ func run() error {
 		}
 		request.Header.Set("Authorization", "Bearer "+token)
 		request.Header.Set("Content-Type", "application/json")
-		response, err := http.DefaultClient.Do(request)
+		response, err := client.Do(request)
 		if err == nil {
 			response.Body.Close()
 		}
 	}()
-	client := &http.Client{Timeout: 2 * time.Second}
 	lastID := ""
 	measure := func() ([]control.Device, error) {
 		if *device == "CPU" {

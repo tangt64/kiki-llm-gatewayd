@@ -17,7 +17,7 @@ Volume=/usr/lib/wsl:/usr/lib/wsl:ro
 Environment=LD_LIBRARY_PATH=/usr/lib/wsl/lib:/app:/usr/local/cuda/lib64:/usr/local/nvidia/lib64' ;;
  *) echo "choose cpu, cuda or wsl" >&2; exit 2 ;;
 esac
-image=localhost/kiki-agent:0.20.0-beta.1-$mode
+image=localhost/kiki-agent:0.20.0-beta.2-$mode
 podman image exists "$image"
 base=${XDG_CONFIG_HOME:-$HOME/.config}
 dir=$base/containers/systemd

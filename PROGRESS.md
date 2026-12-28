@@ -2,6 +2,14 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
+## beta.2 · 자동 인증서 검증
+
+Windows에서 `python scripts/test_secure_rpc.py bin/beta2 bin/beta-ci.gguf --ui --auto` 통과. 에이전트에 접속 주소, 호스트, CA 파일, 저장 경로를 따로 지정하지 않았다. 수명 60초로 시험했고 42초 후 서버 인증서 만료가 12:57:52 UTC에서 12:58:34 UTC로 바뀌었다. 서버 지문은 변경되고 CA 지문은 유지됐다. stories15M 6층 CPU RPC 추론은 갱신 전 32→8, 갱신 후 33→8토큰이었다. Chrome에서 자동 발급, 만료일, 갱신 예정, 아이콘 로드, 발급 및 폐기를 확인했다. 임시 브라우저에는 검증된 서버 키만 지정했다. 기존 수동 PEM 경로도 Chrome 및 32→8토큰 추론을 통과했다. Go 테스트와 vet 통과. 별도 장치 간 시험은 남아 있다.
+
+## v0.20.0-beta.2 · 로컬 검증
+
+Windows 단일 PC에서 임시 인증서와 llama.cpp b9400으로 `scripts/test_secure_rpc.py bin/beta2 bin/beta-ci.gguf --ui` 실행. stories15M.gguf 6층을 beta2-cpu에 배치하고 TLS 1.3 터널 1개가 활성인 상태에서 입력 32·출력 8토큰을 확인했다. 모델 종료 전 폐기 후 노드와 워커 목록에서 제거됐다. Chrome에서 TLS 표시, 일회용 토큰 발급·폐기와 토큰 지우기를 확인했다. Go 전체 테스트, vet 및 JS 구문 검사 통과. 만료·재사용·HTTP·타 호스트 요청 거부와 저장소 재개방 후 폐기 유지도 검사했다. Windows ZIP과 Linux amd64 TAR.GZ를 빌드하고 체크섬을 대조했다. Windows ZIP 신규 설치 후 기존 HTTP 로컬 실행도 입력 32·출력 8토큰으로 통과했다. Linux 실행·별도 물리 호스트·GPU·Podman은 이번에 시험하지 않았다.
+
 ## 2026-12-28 · 베타 P0 검증 완료
 
 [GitHub Actions #52228412789](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52228412789) (d2888a8)에서 Go 테스트·vet, JS 검사, 양 플랫폼 패키징 및 Ubuntu 24.04와 네트워크를 끈 Podman python:3.12-trixie 컨테이너의 신규 설치·CPU 추론 통과. 같은 CI Windows ZIP도 로컬에서 통과했다. 세 환경 모두 UI 버전, 익명 관리 요청 401, 워커 등록, stories15M.gguf 입력 32·출력 8토큰(b9400-c8914ad4f), 모델 해제를 확인했다. Rocky-9 WSL은 접속 시간 초과로 재시작하지 않았다. GPU 및 호스트 재부팅은 이번 시험 범위에서 제외했다.

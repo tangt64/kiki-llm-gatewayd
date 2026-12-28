@@ -66,6 +66,17 @@
 <section id="profiles" hidden><section class="section panel"><header><div><h2>모델별 성능 프로파일</h2><p id="learn-state"></p></div><label>모델 필터 <select id="profile-model"><option value="">전체 모델</option></select></label></header><p>실제 토큰 수가 확인된 요청만 학습합니다. 오차는 대기열을 제외한 처리 시간 기준이며 첫 측정은 제외합니다.</p></section><div id="profile-list"></div></section>
 <section id="traffic" hidden><section class="section panel"><h2>물리 장치별 워커</h2><div id="device-groups"></div><small>CPU는 호스트 단위 · GPU는 UUID 또는 지정 ID 단위 · backend는 물리 ID 미확인</small></section><section class="section panel" id="scale-history"></section><div id="traffic-list"></div><p>2초마다 갱신 · 처리량은 최근 30초 기준 · 대기 및 응답 시간은 최근 성공 200건 기준입니다. 재시도는 별도로 집계합니다.</p></section>
 <section id="node-panel" class="panel section" hidden>
+<header><div><h2>노드 보안</h2><p id="security-info"></p></div><span class="badge" id="security-transport"></span></header>
+<div id="tls-details" hidden><div class="actions"><b>게이트웨이 인증서</b><span class="badge" id="tls-status"></span><span id="tls-expiry"></span><span id="tls-renew"></span></div>
+<details><summary>인증서 지문 및 발급 기관</summary><p id="tls-issuer"></p><code id="tls-fingerprint"></code></details></div>
+<form id="join-form" class="actions">
+<label>호스트 ID <input id="join-host" required maxlength="100" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]*" placeholder="cpu-01"></label>
+<label>유효 시간 <select id="join-minutes"><option value="5">5분</option><option value="15" selected>15분</option><option value="60">1시간</option></select></label>
+<button type="submit">가입 토큰 발급</button>
+</form>
+<div id="join-result" hidden><p>한 번만 표시됩니다. 에이전트의 KIKI_JOIN_TOKEN에 설정하고 이 창을 닫으세요.</p>
+<div class="actions"><input id="join-secret" aria-label="일회용 가입 토큰" readonly autocomplete="off" size="36"><button id="join-copy" type="button">복사</button><button id="join-clear" class="secondary" type="button">닫기</button></div></div>
+<div class="table-wrap"><table><thead><tr><th>호스트</th><th>가입 상태</th><th>토큰 만료</th><th>RPC 전송</th><th>활성 연결</th><th>최근 연결</th><th>관리</th></tr></thead><tbody id="security-rows"></tbody></table></div>
 <div id="runtime-registry" hidden>
 <header><div><h2>중앙 Runtime Registry</h2><p id="runtime-summary"></p></div><span id="runtime-health" class="badge"></span></header>
 <div id="runtime-actions" class="actions"></div><p id="runtime-detail"></p>

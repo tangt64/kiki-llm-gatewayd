@@ -15,5 +15,5 @@ fi
 cp LICENSE THIRD_PARTY_NOTICES.md "$ctx/"
 cp "$(go env GOROOT)/LICENSE" "$ctx/LICENSE-Go.txt"
 base=${KIKI_BASE:-$base}
-podman build --pull=missing --build-arg BASE="$base" -t "localhost/kiki-agent:0.20.0-beta.1-$mode" -f deploy/Containerfile "$ctx"
+podman build --pull=missing --build-arg BASE="$base" -t "localhost/kiki-agent:0.20.0-beta.2-$mode" -f deploy/Containerfile "$ctx"
 podman image inspect "$base" --format '{{.Id}}'

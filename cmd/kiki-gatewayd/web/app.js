@@ -64,6 +64,7 @@ async function api(path, method = "GET", data) {
   return response.status === 204 ? null : response.json();
 }
 function disconnect(message = "") {
+ clearJoin(); $("security-rows").replaceChildren();
   resetHome();
   localUI = false;
   chatToken.closest("label").hidden = false;
@@ -95,14 +96,14 @@ async function refresh() {
   if (!config || polling) return;
   const current = session; polling = true;
   try {
-    const [workers, groups, models, cache, journal, files, bench, inventory, registry] = await Promise.all([
+    const [workers, groups, models, cache, journal, files, bench, inventory, registry, security] = await Promise.all([
       api("/internal/workers"), api("/internal/groups"),
       config.models ? api("/internal/models") : [],
       config.cache ? api("/internal/cache") : null, api("/internal/ui/events"), api("/internal/ui/files"), api("/internal/ui/benchmark"),
-      api("/internal/nodes"),api("/internal/runtimes")
+      api("/internal/nodes"),api("/internal/runtimes"),api("/internal/enrollment")
     ]);
     if (current !== session) return;
-    renderRegistry(registry,list(inventory));renderInventory(list(inventory), list(workers));
+    renderSecurity(security,list(inventory));renderRegistry(registry,list(inventory));renderInventory(list(inventory), list(workers));
     renderWorkers(list(workers), list(groups));
     renderTopology(list(workers), list(models), list(groups));
     renderLayers(list(workers),list(models));
@@ -195,6 +196,66 @@ function renderRegistry(r,nodes){
   buttons.push(action("이전 버전 롤백",()=>change("rollback",""),locked||!r.previous),
     action("동기화 재시도",()=>change("retry",""),locked||compatible===nodes.length));
   $("runtime-actions").replaceChildren(...buttons);
+}
+let secretTimer;
+function clearJoin() {
+  clearTimeout(secretTimer);
+  $("join-secret").value = "";
+  $("join-result").hidden = true;
+}
+$("join-clear").onclick = clearJoin;
+$("join-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("join-secret").value); notify("가입 토큰을 복사했습니다."); }
+  catch { $("join-secret").select(); notify("선택한 토큰을 직접 복사하세요."); }
+};
+$("join-form").onsubmit = async event => {
+  event.preventDefault();
+  const current = session, button = event.target.querySelector("button");clearJoin();
+  button.disabled = true;
+  try {
+    const result = await api("/internal/enrollment","POST",{host:$("join-host").value,minutes:Number($("join-minutes").value)});
+    if (session !== current) return;
+    clearJoin();
+    $("join-secret").value = result.token;
+    $("join-result").hidden = false;
+    secretTimer = setTimeout(clearJoin,60000);
+    await refresh();
+  } catch (e) { notify(e.message,true); }
+  finally { button.disabled = false; }
+};
+function renderSecurity(data,nodes) {
+  const body = $("security-rows");
+  body.replaceChildren();
+  $("security-transport").textContent = data.tls ? "HTTPS · TLS 1.3" : cert ? "로컬 데모 · RPC TLS 1.3" : "HTTP · 가입 불가";
+  const cert=data.certificate;
+  $("tls-details").hidden=!cert;
+  if(cert){
+    const date=value=>new Date(value).toLocaleString("ko-KR");
+    const label={valid:"정상",expiring:"만료 임박",failed:"갱신 실패",expired:"만료",invalid:"유효 기간 확인"};
+    $("tls-status").textContent=(cert.auto?"자동 발급 · ":"수동 설정 · ")+label[cert.state];
+    $("tls-status").className="badge "+(cert.state==="valid"?"good":"warn");
+    $("tls-expiry").textContent="만료 "+date(cert.expires);
+    $("tls-renew").textContent=cert.auto?"갱신 예정 "+date(cert.renew):"관리자가 직접 교체";
+    $("tls-issuer").textContent=cert.auto?cert.origin+" · 자체 CA 만료 "+date(cert.ca_expires):"외부 인증서";
+    $("tls-fingerprint").textContent="SHA-256 "+cert.fingerprint+(cert.auto?" · CA SHA-256 "+cert.ca_fingerprint:"");
+  }
+  $("security-info").textContent = cert && !data.tls ? "게이트웨이와 워커 간 TLS 연결입니다. 노드 가입은 HTTPS 콘솔에서 관리하세요." : cert?.auto ? "토큰에 접속 주소와 신뢰할 CA가 포함됩니다. 안전한 경로로 전달하세요." : data.tls ? "일회용 토큰은 지정한 호스트에서만 사용할 수 있습니다. 가입 후 폐기하면 RPC 연결도 종료됩니다." : "보안 가입은 게이트웨이에 -tls-auto 옵션을 설정하세요.";
+  $("join-form").hidden = !data.tls;
+  const bound = new Set();
+  for (const g of data.items.sort((a,b)=>b.Expires.localeCompare(a.Expires))) {
+    const expired = !g.Joined && Date.parse(g.Expires)<=Date.now();
+    const label = g.Revoked?"폐기됨":g.Joined?"가입 완료":expired?"만료":"가입 대기";
+    if (g.Joined && !g.Revoked) bound.add(g.Host);
+    const revoke = action("폐기",async()=>{
+      if (!confirm(g.Host+" 자격 증명을 폐기할까요? 실행 중인 RPC 연결도 종료됩니다.")) return;
+      try { await api("/internal/enrollment","DELETE",{id:g.ID});clearJoin();await refresh(); }
+      catch(e){notify(e.message,true);}
+    },g.Revoked||expired,true);
+    row(body,[g.Host,label,g.Joined?"사용 완료":new Date(g.Expires).toLocaleString("ko-KR"),g.Ready?badge("TLS 1.3 · "+g.Ready+" 워커","good"):g.Joined&&!g.Revoked?"연결 대기":"—",g.Active,Date.parse(g.Last)>0?new Date(g.Last).toLocaleString("ko-KR"):"—",revoke]);
+  }
+  for(const n of nodes) if(!bound.has(n.host_id.toLowerCase()))
+    row(body,[n.host_id,"기존 등록","—",badge("암호화 미확인","warn"),"—","—","—"]);
+  if(!body.children.length) empty(body,7,"가입 요청이나 연결된 노드가 없습니다.");
 }
 function renderInventory(nodes, workers) {
   const body = $("node-rows");

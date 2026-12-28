@@ -1,4 +1,4 @@
 package buildinfo
 
-const Version = "v0.20.0-beta.1"
+const Version = "v0.20.0-beta.2"
 

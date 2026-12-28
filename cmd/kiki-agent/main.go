@@ -48,6 +48,9 @@ func main() {
 		args = args[1:]
 	}
 	flag.CommandLine.Parse(args)
+	if e := bootstrap(gateway, id); e != nil {
+		log.Fatal(e)
+	}
 	if m.base < 1 || m.base > 65407 || net.ParseIP(m.bind) == nil || net.ParseIP(m.bind).IsUnspecified() || *ram < 0 || *vram < 0 || len(*id) > 100 {
 		log.Fatal("invalid node settings")
 	}
@@ -61,7 +64,8 @@ func main() {
 		log.Fatal("invalid gateway origin")
 	}
 	token := os.Getenv("KIKI_WORKER_TOKEN")
-	if token == "" || strings.TrimSpace(*id) == "" {
+	secure := os.Getenv("KIKI_JOIN_TOKEN") != "" || os.Getenv("KIKI_NODE_FILE") != ""
+	if (!secure && token == "") || strings.TrimSpace(*id) == "" {
 		log.Fatal("set KIKI_WORKER_TOKEN and a valid host ID")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -79,6 +83,24 @@ func main() {
 		return
 	}
 	client := &http.Client{Timeout: 4 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	if secure {
+		if u.Scheme != "https" || !net.ParseIP(m.bind).IsLoopback() || *syncRuntime || os.Getenv("KIKI_DIRECT_ONLY") == "1" {
+			log.Fatal("enrollment requires HTTPS, loopback RPC, no direct-only or runtime sync")
+		}
+		client, err = control.NodeClient()
+		if err != nil {
+			log.Fatal(err)
+		}
+		token, err = join(ctx, client, strings.TrimRight(*gateway, "/"), *id)
+		if err != nil {
+			log.Fatal(err)
+		}
+		os.Unsetenv("KIKI_JOIN_TOKEN")
+		os.Unsetenv("KIKI_NODE_FILE")
+		if err = os.Setenv("KIKI_WORKER_TOKEN", token); err != nil {
+			log.Fatal(err)
+		}
+	}
 	endpoint := strings.TrimRight(*gateway, "/") + "/internal/nodes/heartbeat"
 	n := control.Node{HostID: *id, OS: runtime.GOOS, Arch: runtime.GOARCH, CPU: cpuName(ctx), Threads: runtime.NumCPU()}
 	var rt *control.RuntimeManager
@@ -150,6 +172,10 @@ func main() {
 			}
 		}
 		if err != nil {
+			if secure && err == errRevoked {
+				log.Print("node access revoked")
+				return
+			}
 			log.Printf("inventory update: %v", err)
 		} else if !online {
 			log.Printf("registered %s (%d logical CPUs, %d GPUs)", n.HostID, n.Threads, len(n.GPUs))
@@ -162,6 +188,8 @@ func main() {
 		}
 	}
 }
+
+var errRevoked = fmt.Errorf("node credential rejected")
 
 func post(ctx context.Context, client *http.Client, endpoint, token string, n control.Node) ([]control.ManagedWorker, error) {
 	data, err := json.Marshal(n)
@@ -183,6 +211,9 @@ func post(ctx context.Context, client *http.Client, endpoint, token string, n co
 		var slots []control.ManagedWorker
 		err = json.NewDecoder(res.Body).Decode(&slots)
 		return slots, err
+	}
+	if res.StatusCode == 403 {
+		return nil, errRevoked
 	}
 	if res.StatusCode != http.StatusNoContent {
 		return nil, fmt.Errorf("gateway returned %s", res.Status)

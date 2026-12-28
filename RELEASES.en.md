@@ -2,6 +2,12 @@
 
 [한국어](RELEASES.md) · **English**
 
+**Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
+
+## v0.20.0-beta.2 · Public beta
+
+Added [secure enrollment](BETA.en.md), TLS 1.3 RPC, per-node connection status and immediate revocation. Verified Windows CPU inference and Chrome controls. [Release](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)
+
 **v0.20.0-beta.1 · Apache-2.0** — Detached signatures cover the artifacts from [GitHub Actions #52228412789](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52228412789). Place both CI archives beside [SHA256SUMS](docs/releases/v0.20.0-beta.1/SHA256SUMS) and the verification files, then run the command below. Windows Authenticode is not included.
 
 `python scripts/verify_release.py docs/releases/v0.20.0-beta.1 056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709`
