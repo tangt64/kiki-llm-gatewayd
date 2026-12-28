@@ -6,7 +6,7 @@
 
 `python scripts/verify_release.py docs/releases/v0.20.0-beta.1 056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709`
 
-## v0.20.0-beta.1 · Local candidate (unpublished)
+## v0.20.0-beta.1 · [First public beta](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
 Added [one-command startup](BETA.en.md), runtime verification, UI version, Windows and Linux amd64 packaging and SHA256SUMS. Build with `python scripts/package_beta.py`. Models and llama.cpp are distributed separately.
 

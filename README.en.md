@@ -2,7 +2,7 @@
 
 [한국어](README.md) · **English**
 
-**v0.20.0-beta.1** · [Local beta quick start](BETA.en.md) — Windows and Linux x86-64 builds for evaluation. No public release yet.
+**v0.20.0-beta.1** · [Local beta quick start](BETA.en.md) — Windows and Linux x86-64 builds for evaluation. [Download the first public beta](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
 [Apache-2.0](LICENSE) · [GitHub Actions](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52228412789) · [Signing key](beta-public.pem)
 

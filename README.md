@@ -2,7 +2,7 @@
 
 **한국어** · [English](README.en.md)
 
-**v0.20.0-beta.1** · [로컬 베타 시작하기](BETA.md) — Windows와 Linux x86-64용 평가판입니다. 공개 배포 전입니다.
+**v0.20.0-beta.1** · [로컬 베타 시작하기](BETA.md) — Windows와 Linux x86-64용 평가판입니다. [첫 공개 베타 다운로드](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
 [Apache-2.0](LICENSE) · [GitHub Actions](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52228412789) · [서명 공개 키](beta-public.pem)
 

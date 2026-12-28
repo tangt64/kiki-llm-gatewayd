@@ -6,7 +6,7 @@
 
 `python scripts/verify_release.py docs/releases/v0.20.0-beta.1 056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709`
 
-## v0.20.0-beta.1 · 로컬 후보판 (미공개)
+## v0.20.0-beta.1 · [첫 공개 베타](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
 [한 명령으로 시작](BETA.md), 런타임 검증, UI 버전 표시, Windows·Linux amd64 패키지 및 SHA256SUMS 생성을 추가했다. `python scripts/package_beta.py`로 빌드한다. 모델과 llama.cpp는 포함하지 않는다.
 
