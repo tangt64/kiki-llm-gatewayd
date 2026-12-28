@@ -58,6 +58,8 @@ with tempfile.TemporaryDirectory(prefix="kiki-sec-") as tmp:
             spawn("kiki-agent","join","-supervise=false","-gpu-allow","none","-rpc-base","25120",APPDATA=str(work),XDG_CONFIG_HOME=str(work),KIKI_WORKER_TOKEN="",KIKI_JOIN_TOKEN=grant["token"],KIKI_CA_FILE="",KIKI_NODE_FILE="")
         else:
             spawn("kiki-agent","join","-supervise=false","-host-id","beta2","-gateway",base,"-gpu-allow","none","-rpc-base","25120",KIKI_WORKER_TOKEN="",KIKI_JOIN_TOKEN=grant["token"],KIKI_CA_FILE=str(work/"cert.pem"),KIKI_NODE_FILE=str(work/"identity.json"))
+        # The agent advertises managed slots before launching their processes.
+        wait_for(lambda:any(slot["running"] for n in call("/internal/nodes") for slot in n["managed"] if slot["id"]=="beta2-cpu"))
         workers=wait_for(lambda:call("/internal/workers"))
         print("TLS",call(path),workers[0]["rpc"],flush=True)
         assert workers[0]["rpc"]!="127.0.0.1:25120"

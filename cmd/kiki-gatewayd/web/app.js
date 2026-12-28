@@ -226,8 +226,8 @@ $("join-form").onsubmit = async event => {
 function renderSecurity(data,nodes) {
   const body = $("security-rows");
   body.replaceChildren();
-  $("security-transport").textContent = data.tls ? "HTTPS · TLS 1.3" : cert ? "로컬 데모 · RPC TLS 1.3" : "HTTP · 가입 불가";
   const cert=data.certificate;
+  $("security-transport").textContent = data.tls ? "HTTPS · TLS 1.3" : cert ? "로컬 데모 · RPC TLS 1.3" : "HTTP · 가입 불가";
   $("tls-details").hidden=!cert;
   if(cert){
     const date=value=>new Date(value).toLocaleString("ko-KR");
