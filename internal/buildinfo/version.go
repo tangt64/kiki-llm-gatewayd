@@ -1,0 +1,4 @@
+package buildinfo
+
+const Version = "v0.20.0-beta.1"
+

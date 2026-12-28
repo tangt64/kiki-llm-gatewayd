@@ -1,0 +1,44 @@
+name: Build local beta candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['cmd/**', 'internal/**', 'scripts/**', 'deploy/**', 'go.mod', '.github/workflows/beta.yml', 'LICENSE', 'BETA*.md']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test -count=1 ./...
+      - run: go vet ./...
+      - run: node --check cmd/kiki-gatewayd/web/app.js
+      - run: python3 scripts/package_beta.py
+      - name: Fetch pinned inference fixtures
+        run: |
+          curl -fsSL --retry 3 https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories15M.gguf -o bin/test.gguf
+          echo '61b50d457809a5194818fd22e6724b456cd7bb9a6264c52c8110684c53f3704a  bin/test.gguf' | sha256sum -c -
+          curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b9400/llama-b9400-bin-ubuntu-x64.tar.gz -o bin/runtime.tar.gz
+      - name: Linux CPU inference
+        run: python3 scripts/smoke_beta.py bin/releases/*/*-linux-amd64.tar.gz --model bin/test.gguf --runtime-file bin/runtime.tar.gz
+      - name: Podman CPU inference
+        if: success() || failure()
+        run: |
+          if ! command -v podman; then sudo apt-get update && sudo apt-get install -y podman; fi
+          sudo podman run --rm --network none -v "$PWD/bin:/inputs:ro" -v "$PWD/scripts:/tests:ro" docker.io/library/python:3.12-trixie sh -ec 'python /tests/smoke_beta.py /inputs/releases/*/*-linux-amd64.tar.gz --model /inputs/test.gguf --runtime-file /inputs/runtime.tar.gz'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beta-candidates
+          path: |
+            bin/releases/*/*.zip
+            bin/releases/*/*.tar.gz
+            bin/releases/*/release.json
+            bin/releases/*/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
