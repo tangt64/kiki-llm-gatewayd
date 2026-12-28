@@ -2,3 +2,4 @@
 *.pem -text
 *.sig -text
 
+docs/releases/** -text

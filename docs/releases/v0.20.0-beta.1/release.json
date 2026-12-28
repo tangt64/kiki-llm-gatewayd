@@ -1,0 +1,10 @@
+{
+  "version": "v0.20.0-beta.1",
+  "channel": "local-preview",
+  "license": "Apache-2.0",
+  "go": "go version go1.24.13 linux/amd64",
+  "archives": [
+    "kiki-v0.20.0-beta.1-windows-amd64.zip",
+    "kiki-v0.20.0-beta.1-linux-amd64.tar.gz"
+  ]
+}

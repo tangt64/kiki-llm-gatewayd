@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 144" width="540" height="144" role="img" aria-labelledby="title">
+<title id="title">KIKI Interway</title>
+<rect width="540" height="144" rx="24" fill="#101821"/>
+<g fill="none" stroke="#60dfbd" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 33v78M44 72h14q10 0 17-8l24-27M58 72q10 0 17 8l24 27"/>
+<g fill="#101821" stroke-width="6"><circle cx="44" cy="72" r="10"/><circle cx="102" cy="33" r="9"/><circle cx="102" cy="111" r="9"/></g>
+</g>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="54" fill="#f2f7fa">
+<text x="147" y="91" font-weight="800" letter-spacing="2">KIKI</text>
+<text x="277" y="91" font-weight="400" fill="#9cebd9" letter-spacing="-1">Interway</text>
+</g></svg>

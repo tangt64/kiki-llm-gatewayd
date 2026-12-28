@@ -1,0 +1,351 @@
+# KIKI LLM Gateway development log
+
+[한국어](PROGRESS.md) · **English**
+
+## 2026-12-28 · Beta P0 verification complete
+
+[GitHub Actions #52228412789](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52228412789) (d2888a8) passed Go tests and vet, JS checks, both builds and fresh CPU inference on Ubuntu 24.04 and in an offline Podman python:3.12-trixie container. The CI Windows ZIP passed locally. All three checked UI version, anonymous admin HTTP 401, worker registration, stories15M.gguf inference (32 prompt and 8 completion tokens, b9400-c8914ad4f) and unloading. Rocky-9 WSL timed out and was left running. GPU and host reboot tests were outside this run.
+
+## v0.20.0-beta.1 · Local beta validation
+
+`go test -count=1 ./...`, `go vet ./...` and `node --check` for the UI passed. `scripts/smoke_beta.py` unpacked the Windows ZIP into fresh storage and verified automatic b9400 download, HTTP 401 for anonymous administration, CPU worker registration and the UI version. stories15M.gguf produced 8 tokens from 32 prompt tokens (`b9400-c8914ad4f`), then the test unloaded the model.
+
+Verified SHA-256 for both packages and release.json. All four Linux binaries were executable x86-64 ELF files. Rocky-9 WSL timed out (`0x8007274c`), leaving Linux and Podman execution unverified. No WSL restart, remote CI run or public publication.
+
+[Overview](README.en.md) · [Architecture](ARCHITECTURE.en.md) · [Progress](PROGRESS.en.md) · [Roadmap](TODO.en.md) · [Releases](RELEASES.en.md)
+
+This English edition follows the experiments from early feasibility work to the full six-hour recovery test. The linked files preserve original measurements and screenshots. Dates refer to local test sessions. A loopback result describes one physical machine even when several workers appear in the console.
+
+## How the goal evolved
+
+The original aim was to put a gateway in front of spare GPUs at home or in the office. The capacity test became more specific. One model must run across devices when no individual card has enough VRAM. Serving independent copies addresses throughput and availability separately.
+
+## Feasibility review
+
+Selected GGUF and llama.cpp RPC for the first experiment. Layer placement can distribute weights and KV, subject to per-device limits, runtime compatibility and transfer costs. Reviewed the placement code and published cluster experiments. External results are background evidence only.
+
+[github.com · v1.2.0](https://github.com/ggml-org/llama.cpp/releases/tag/v1.2.0) · [github.com · arg.cpp#L1194-L1213](https://github.com/ggml-org/llama.cpp/blob/v1.2.0/common/arg.cpp#L1194-L1213) · [github.com · llama-model.cpp#L1920-L1979](https://github.com/ggml-org/llama.cpp/blob/v1.2.0/src/llama-model.cpp#L1920-L1979) · [github.com · llama-kv-cache.cpp](https://github.com/ggml-org/llama.cpp/blob/v1.2.0/src/llama-kv-cache.cpp) · [github.com · cluster-benchmarks.mdx](https://github.com/borism/ollama-cluster/blob/main/docs/cluster-benchmarks.mdx) · [github.com · netferencer](https://github.com/mpesce/netferencer) · [feasibility.ko.md](docs/feasibility.ko.md) · [ARCHITECTURE.en.md](ARCHITECTURE.en.md) · [TODO.en.md](TODO.en.md)
+
+## 2026-12-17 · P0-1 hardware inventory
+
+Host A ran Windows 11 Pro x64 build 26300 on a Ryzen 7 5800X (8 cores, 16 threads). The OS reported 127.91 GiB RAM with 40.32 GiB free. The RTX 3070 had 8,192 MiB, NVIDIA driver 621.40, compute capability 8.6 and Vulkan 1.4.357. The installed build exposed Vulkan0. Free disk space was 74.0 GiB on C, 100.2 on D and 24.0 on E. Wi-Fi reported a 2.4 Gbit/s link. The 2.5GbE adapter was disconnected. Host B was described as an older CPU-only Xeon. Its precise model, memory and network were unavailable.
+
+Two 20-sample GPU observations showed 97–100% and 96–100% utilization. Free VRAM ranged from 1,294 to 1,459 MiB and from 1,411 to 1,495 MiB. Median free memory was 1,422 and 1,488 MiB respectively. These were busy readings. The loopback worker exposed system RAM over RPC v4.0.0.
+
+[gpu-a.csv](docs/measurements/2026-12-17-gpu-a.csv) · [github.com · b9354](https://github.com/ggml-org/llama.cpp/releases/tag/b9354) · [huggingface.co · Qwen3-8B-Q4_K_M.gguf](https://huggingface.co/Qwen/Qwen3-8B-GGUF/blob/main/Qwen3-8B-Q4_K_M.gguf) · [huggingface.co · config.json](https://huggingface.co/Qwen/Qwen3-8B/raw/main/config.json) · [feasibility.ko.md](docs/feasibility.ko.md)
+
+## P0-2 · Local baseline
+
+Eight CPU threads processed prompts at 39.48 tokens/s and generated 5.06 tokens/s. Verified native CPU, CPU RPC and partial Vulkan use. With one GPU repeating layer and 35 on CPU, KV buffers occupied 560 MiB on CPU and 16 MiB on the RTX 3070. Later runs below cover the full sweep.
+
+[local-cpu.ko.md](docs/local-cpu.ko.md) · [llama-bench-cpu.json](docs/measurements/2026-12-17-llama-bench-cpu.json)
+
+## Initial gaps
+
+At this point remote device compatibility, actual layer placement across hosts, peak memory, energy use and failure behavior remained open. The subsequent Go and console entries record later progress.
+
+## P1 · Two-host comparison matrix
+
+All physical two-GPU trials remain pending. First verify both devices with a small model. Then test the target independently on A and B and establish why full offload fails. Finally verify distributed repeating layers, output, KV location and complete responses on A+B.
+
+## Experiment record format
+
+For each run save date, host configuration, backend revision, network measurements, GGUF hash, context, KV type, device order, requested and actual placements, RAM and peak VRAM. Record load and first-token times, input/output counts, generation rate, Wh, repetitions, single-device and RAM-assisted controls, errors and log paths. Use synthetic prompts, flag any CPU fallback and remove addresses, credentials and private conversations from shared logs.
+
+## 2026-12-18 · Go gateway and worker
+
+Implemented the gateway, worker, separate management and client tokens, heartbeats, device status, registration expiry and proxying to a configured upstream. Checked local CPU RPC registration, model listing and streamed Qwen3-8B responses. The initial race and vet checks passed.
+
+## Split planning and reservations
+
+The Windows CPU worker reported 27,980 MiB available. A manual Qwen3-8B estimate reserved 6,052 MiB for 36 layers and output. The generated server arguments produced 42 for 17 + 25. A conflicting allocation could not reuse the occupied device. Tested explicit release and cleanup.
+
+## GGUF estimates and managed servers
+
+The 36 repeating layers used 104–117 MiB of weights each. At context 4,096 the estimate added 16 MiB FP16 KV per layer. The planner charged 133 MiB per layer, 487 MiB for output and 512 MiB overhead, totaling 5,787 MiB. Host weights were estimated separately at 334 MiB. Verified startup, SSE inference, shutdown, malformed input handling and cleanup.
+
+## Automatic recovery after worker loss
+
+Killed worker A and recovered Qwen3-8B on B in 60.65 seconds. After losing all workers, bringing A back restored readiness in 53.20 seconds. Both recovered runs answered 42. Requests during unavailable periods returned 503.
+
+[model-recovery-20261218-164822.json](docs/measurements/model-recovery-20261218-164822.json) · [test_model_recovery.py](scripts/test_model_recovery.py)
+
+## Faster failure detection and interrupted streams
+
+Changed the heartbeat interval from five to two seconds and expiry from 30 to eight seconds. Added faster exit detection and independent telemetry. A-to-B recovery fell to 16.45 seconds and recovery after total loss to 14.09 seconds.
+
+Killed the RPC child after three output tokens. The stream ended with EOF after 0.45 seconds without a completion marker. Recovery on B took 13.50 seconds. The next answer was 42. Returning to A took 12.03 seconds. This single-copy test predates replica continuation.
+
+[model-fast-recovery-20261218-174340.json](docs/measurements/model-fast-recovery-20261218-174340.json) · [model-stream-recovery-20261218-174238.json](docs/measurements/model-stream-recovery-20261218-174238.json) · [test_model_recovery.py](scripts/test_model_recovery.py)
+
+## Model downloads and disk cache
+
+Downloaded a 19,077,344-byte stories15M GGUF in 3.03 seconds and checked the publisher hash. Tested invalid hashes, size and quota failures, cache protection during inference and cleanup after shutdown. The first sandboxed request failed. The authorized network retry succeeded and the temporary artifact was removed.
+
+[huggingface.co · stories15M-q4_0.gguf](https://huggingface.co/ggml-org/tiny-llamas/blob/main/stories15M-q4_0.gguf) · [model-cache-recovery-20261218-200848.json](docs/measurements/model-cache-recovery-20261218-200848.json) · [test_model_cache.py](scripts/test_model_cache.py)
+
+## Private authentication and resumable downloads
+
+Tested bearer authentication against a mock protected repository and credential removal on redirects. A local mirror supplied the first MiB of a public GGUF, then the Hugging Face CDN served the remaining range. The public artifact measured 19,077,344 bytes with a recorded download time of 4.05 seconds. A live private-repository token was unavailable.
+
+[huggingface.co · security-tokens](https://huggingface.co/docs/hub/security-tokens) · [model-resume-local-20261219-120940.json](docs/measurements/model-resume-local-20261219-120940.json) · [model-resume-public-20261219-121129.json](docs/measurements/model-resume-public-20261219-121129.json) · [model-resume-final-20261219-121331.json](docs/measurements/model-resume-final-20261219-121331.json) · [test_model_cache.py](scripts/test_model_cache.py)
+
+## Embedded management console
+
+Added authenticated worker, model, cache and recovery views with two-second polling. In Chrome, downloaded a public model, verified it, started it and confirmed the cache pin. Terminating the CPU worker tree caused a resource wait. Starting a replacement produced one recovery. Stopping the model released the pin. Deletion, pruning to zero and logout passed.
+
+## Streaming chat and worker interruption
+
+The tiny test model finished before fault injection. Repeated with Qwen3-8B Q4_K_M, context 4,096 and a 512-token limit. Killed the worker after visible output. Chrome retained the partial reply and showed an interruption and resource wait. Incomplete turns were excluded from later context. Normal chat, idle recovery and logout passed on rerun.
+
+## Saved chat sessions
+
+Tested creation, selection, rename, deletion and restoration after killing and restarting the gateway. The first run timed out during generation. An early follow-up submission also timed out. Waiting for the send control to become available fixed the test. Confirmed a real follow-up with previous context.
+
+## Restoring models with late workers
+
+Restarted the gateway with saved model intent and delayed worker registration by five seconds. While waiting, the API returned 503. The model recovered and Qwen3-8B recalled the saved code. The cached stories15M run took 9.94 seconds including the delay. It received prior messages but did not repeat the code reliably. The cache pin stayed in place until explicit stop. Stopped models stayed stopped on restart.
+
+Windows tests, Chrome integration and Linux amd64 cross-build passed. A WSL timeout and missing Windows cgo compiler prevented the race run in this round.
+
+## Independent model runtimes
+
+Ran stories15M and Qwen3-8B together. Losing the stories15M worker put that model into waiting with 503 responses while Qwen continued. A replacement restored the small model once. Qwen recorded no recovery. Checked independent reservations, ports, routing and chat state.
+
+## Load balancing and failover
+
+Two local CPU RPC workers hosted stories15M copies. Four ordinary requests split evenly. Two streams completed. Stopping one worker left the other available. The single-model persistence regression recovered in 9.97 seconds including an intentional five-second delay. Midstream termination was tested separately below.
+
+## Midstream replica switch
+
+With two Qwen3-8B copies, temperature zero, seed 42 and 64 output tokens, captured a baseline. Terminated replica 2 after four visible characters. Replica 1 produced a final 116-character answer identical to the baseline. Chrome showed the switch and saved one turn without duplicate output.
+
+## Separate management pages
+
+Split the management views and verified concurrent stories15M and Qwen3-8B execution in Chrome. Checked public download integrity, Korean chat and persistence on the same PC.
+
+## 2026-12-22 · Cluster topology
+
+Replica 1 occupied 5,499 MiB on cpu-a. Replica 2 split layers 0–18 on cpu-c (2,887 MiB) and the remaining layers and output on cpu-b (3,124 MiB). Around ten seconds after failure, replica 1 answered while replica 2 waited. The test script restarted cpu-b after about 13.2 seconds. By 37.5 seconds both were ready after three attempts and one recovery. A 6,000 MiB shared budget rejected the plan and 9,000 MiB allowed it.
+
+## Service endpoint and supervised recovery
+
+The controller displayed a shared endpoint and replica assignments. After a worker failure the supervisor restored the process. Events recorded loss at 03:17:06 UTC and recovery at 03:17:19. The 13-second interval includes observation delay. Checked inference during recovery and event persistence across reconnects.
+
+## Controller-directed deployment
+
+Deployed full Qwen3-8B copies to three workers. Each worker owned a llama-server child and reserved 5,499 MiB. The first replica appeared after roughly 28 seconds and all three after 97 seconds. Initial startup failures on cpu-b and cpu-c cleared on retry. Their cause remains unresolved. Verified reuse, rejection of truncated, oversized or corrupt files and reservation release.
+
+## Worker disk budgets
+
+Each deployment used 5,027,783,488 bytes against a 20 GiB limit. All three shared C, initially reporting 5,909,880,832 free bytes. At about 516 MiB free the console showed one active model per worker and disabled cleanup. Live limit and deletion tests could not proceed after an approval timeout. Temporary-directory tests covered active pins, transfer locks, persisted limits and safe rejection under low free space.
+
+## 2026-12-23 · Layer display
+
+The console distinguished Qwen3-8B on CPU (layers 0–35 plus output, 5,499 MiB) from stories15M on RTX 3070 Vulkan0 (layers 0–5 plus output, 278 MiB). Checked device colors against allocations.
+
+## CPU versus an 18/18 split
+
+On port 18780, used Q4_K_M, context 2,048, 512 MiB headroom, 35 input and 64 generated tokens, temperature zero, seed 42 and prompt caching disabled. CPU warm-up took 13.052 seconds. Runs generated 5.587, 5.186 and 4.944 tokens/s. Median request time was 13.867 seconds.
+
+With 18 CPU layers and 18 GPU layers plus output, warm-up took 7.616 seconds. Rates were 10.070, 9.648 and 9.927 tokens/s. Median request time was 7.172 seconds. These readings belong to a separate session from the sweep below.
+
+## GPU layer sweep
+
+Used one warm-up and three measured requests per setting in each of two rounds. The Ryzen 7 5800X and RTX 3070 shared one host. Context was 2,048 with FP16 KV and one active request. GPU configurations placed output on the GPU. Both rounds favored 36 GPU layers. The difference between rounds shows why the recommendation must retain measurement context.
+
+**Repeat run shown in the console**
+
+| CPU / GPU layers | Run 1 | Run 2 | Run 3 | Median tokens/s | Median seconds | Relative to CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| 36 / 0 | 3.34 | 2.34 | 2.24 | 2.34 | 29.475 | 1.00× |
+| 27 / 9 | 5.28 | 6.35 | 5.85 | 5.85 | 12.104 | 2.50× |
+| 18 / 18 | 8.94 | 9.24 | 7.56 | 8.94 | 8.037 | 3.82× |
+| 9 / 27 | 16.68 | 17.74 | 14.04 | 16.68 | 4.247 | 7.12× |
+| 0 / 36 | 38.05 | 40.14 | 37.40 | 38.05 | 1.789 | 16.25× |
+
+**First run**
+
+| CPU / GPU layers | Run 1 | Run 2 | Run 3 | Median tokens/s | Median seconds | Relative to CPU |
+|---|---:|---:|---:|---:|---:|---:|
+| 36 / 0 | 6.61 | 6.84 | 6.63 | 6.63 | 10.747 | 1.00× |
+| 27 / 9 | 5.96 | 6.06 | 6.11 | 6.06 | 11.788 | 0.91× |
+| 18 / 18 | 8.71 | 7.08 | 3.63 | 7.08 | 9.751 | 1.07× |
+| 9 / 27 | 10.16 | 4.22 | 10.33 | 10.16 | 6.895 | 1.53× |
+| 0 / 36 | 63.03 | 62.05 | 63.43 | 63.03 | 1.098 | 9.51× |
+
+[qwen3-8b-final.json](docs/measurements/2026-12-23-qwen3-8b-final.json) · [qwen3-8b-first.json](docs/measurements/2026-12-23-qwen3-8b-first.json)
+
+## 2026-12-24 · Automatic placement
+
+At 157 MiB free VRAM, the 9, 18, 27 and 36 GPU-layer configurations needed 2,124, 3,249, 4,374 and 5,499 MiB. The planner selected 36 CPU layers and output, reserving 5,499 MiB of 66,653 MiB available. The runtime reported 37 slots on RPC0. A 32-input, three-output request answered 42 in 1.933 seconds.
+
+[auto-placement.json](docs/measurements/2026-12-24-auto-placement.json)
+
+## Live CPU → GPU → CPU relocation
+
+With 6,172 MiB free GPU memory, a candidate for 36 GPU layers was selected while a CPU stream was active. The gateway waited until the 162-token stream completed at 09:23:08 KST. GPU readiness followed at 09:23:24. A queued request returned 42 after 18.024 seconds. Raising the headroom target to 8,192 MiB triggered CPU restoration by 09:24:00.
+
+[layer-moves.json](docs/measurements/2026-12-24-layer-moves.json)
+
+## Rolling transition with a temporary replica
+
+The CPU stream began at 09:38:42. GPU preparation began at 09:38:50. A waiting request returned 42 in 27.873 seconds. A new request returned 73 in 0.230 seconds while the original CPU stream continued. It finished with 322 tokens and the completion marker before its reservation was released. The reverse transition ended at 09:40:24. A CPU request returned 63 and one allocation remained. Chrome retained ten events after refresh.
+
+[rolling-events.json](docs/measurements/2026-12-24-rolling-events.json) · [rolling-requests.json](docs/measurements/2026-12-24-rolling-requests.json)
+
+## Concurrent inference and elastic replicas
+
+Three CPU workers shared one PC with 8,192 MiB budgets. Sent 12 ordinary and four streamed requests. The first run completed 15/16 with one 503. The repeat completed 16/16. Both peaked at 15 waiting. Total durations were 70.646 and 83.319 seconds, throughput 0.212 and 0.192 requests/s and average latency 29.67 and 34.59 seconds. The second run distributed 10, four and two requests across workers. The longer run motivated measuring shared-device costs.
+
+[queue.json](docs/measurements/2026-12-24-queue.json) · [queue-final.json](docs/measurements/2026-12-24-queue-final.json)
+
+## Detecting harmful scale-out
+
+On port 19380 all three CPU workers mapped to the same physical CPU. All 16 requests succeeded in 59.400 seconds. Overall throughput was 0.269 requests/s. Four-sample windows showed a drop from 0.299 to 0.257 requests/s and a service P95 increase from 3.64 to 7.20 seconds. Queue-inclusive P95 rose from 13.40 to 50.14 seconds. The controller rolled back the extra copy.
+
+[adaptive.json](docs/measurements/2026-12-24-adaptive.json) · [eta.json](docs/measurements/2026-12-24-eta.json)
+
+## Persistent performance profiles
+
+Tested Qwen3-8B on port 19480 with four ordinary and four streamed requests per stage. Of 24 requests, 23 had predictions. Overall mean absolute error fell from 1.333 to 0.349 seconds. Before restart the two estimates had MAE 1.867 and 0.141 seconds. After restart they measured 1.150 and 0.216. With mixed lengths they measured 1.048 and 0.664. The restored profile retained eight samples, 256 input tokens and 24 output tokens.
+
+[test_profiles.mjs](scripts/test_profiles.mjs) · [profiles-before.json](docs/measurements/2026-12-24-profiles-before.json) · [profiles-after.json](docs/measurements/2026-12-24-profiles-after.json) · [profiles-mixed.json](docs/measurements/2026-12-24-profiles-mixed.json)
+
+## 2026-12-25 · Link measurements and splitting
+
+Three local CPU workers had 3,300 MiB each, below the 5,499 MiB standalone requirement. Batched 24 probes to avoid Windows rounding individual RTTs to zero. Compared six directions. The selected cpu-2 → cpu-3 link measured 0.255575 ms and 357.04 MiB/s, giving an estimated 0.29934 ms per token for a 16 KiB boundary. With 18 layers each, reservations were 2,762 and 3,249 MiB. A 31-input, three-output request returned 42 in 1.915 seconds. This was loopback.
+
+[links.json](docs/measurements/2026-12-25-links.json) · [network-run.json](docs/measurements/2026-12-25-network-run.json)
+
+## 2026-12-26 · KIKI OS draft and LAN preflight
+
+The local RTX 3070 reported 308 MiB free of 8,192. The proposed 18-layer GPU allocation needed 3,249 MiB, leaving a shortfall of 2,941 MiB. CPU layers required 2,762 MiB. There was no reachable Xeon endpoint. The draft illustrated a plan only.
+
+[kikios.png](docs/measurements/2026-12-26-kikios.png)
+
+## Live operations UI
+
+Replaced the prototype and example cluster with live APIs. On port 19880 cpu-02 hosted layers 0–17 and cpu-01 hosted layers 18–35 plus output. The RTX 3070 provided telemetry only. Chrome returned 42 before restart and again on the restored chat. The 0.03 requests/s display represented a single request in a 30-second window.
+
+[gateway.png](docs/measurements/2026-12-26-gateway.png) · [gateway-mobile.png](docs/measurements/2026-12-26-gateway-mobile.png)
+
+## Chrome regression suite
+
+Checked download, verification, deletion, a bad hash returning 422 and resource release. Qwen restart with late worker registration took 39.98 seconds. A separate supervised test observed recovery in 5.915 seconds and confirmed subsequent streaming. Fixed tests that relied on replica order, mistook an empty message for readiness or expected immediate rejection instead of queueing.
+
+In an isolated rerun 20/20 requests completed with 15 waiting at peak. Throughput fell from 7.303 to 4.486 requests/s and service P95 rose from 0.17 to 0.46 seconds. The gateway returned to one replica due to regression. Idle scale-in was tested separately.
+
+## 2026-12-27 · Persistent scale-out decisions
+
+Two CPU workers ran stories15M at context 1,024 with one to two replicas. The first 20 requests succeeded. Four-sample throughput fell from 2.513 to 1.124 requests/s and service P95 rose from 774 to 1,520 ms. The controller returned to one replica and saved the comparison. After restart a second workload verified suppression on the same physical device.
+
+[scale-learn.json](docs/measurements/2026-12-27-scale-learn.json) · [scale-restart.json](docs/measurements/2026-12-27-scale-restart.json) · [scale.png](docs/measurements/2026-12-27-scale.png)
+
+## Adaptive holds and manual controls
+
+Four rounds of 20 requests used port 20080. The first regression reduced throughput from 7.119 to 6.007 requests/s and triggered two hours. The next comparisons fell from 6.899 to 3.510 and from 6.883 to 4.710. Repeated severe regressions gave 12-hour and 24-hour holds. Tested the browser controls and persisted decisions.
+
+[hold-learn.json](docs/measurements/2026-12-27-hold-learn.json) · [hold-retest.json](docs/measurements/2026-12-27-hold-retest.json) · [hold-release.json](docs/measurements/2026-12-27-hold-release.json) · [hold-restart.json](docs/measurements/2026-12-27-hold-restart.json) · [hold-retest.png](docs/measurements/2026-12-27-hold-retest.png) · [hold-release.png](docs/measurements/2026-12-27-hold-release.png) · [hold-view.png](docs/measurements/2026-12-27-hold-view.png)
+
+## Immediate synthetic workload
+
+The browser retest measured 5.348 → 3.565 requests/s and service P95 359 → 774 ms. The fourth regression extended the hold from 24 to 48 hours. The API rerun measured 8.589 → 5.500 and 161 → 480 ms. The fifth regression stayed at the 48-hour cap.
+
+[probe-result.json](docs/measurements/2026-12-27-probe-result.json) · [probe-repeat.json](docs/measurements/2026-12-27-probe-repeat.json) · [probe-retest.png](docs/measurements/2026-12-27-probe-retest.png)
+
+## Automatic retest on expiry
+
+Copied a previous hold to an isolated test on port 20280 and shifted both timestamps to preserve the 48-hour duration and set expiry to about 45 seconds ahead. A real request interrupted the final trial’s first measurement. After another idle period of 20.158 seconds the gateway measured eight requests per configuration. Throughput fell from 4.127 to 1.376 requests/s. Service P95 rose from 451 to 2,170 ms. The hold extended to 48 hours and the trial replica was returned.
+
+[idle.json](docs/measurements/2026-12-27-idle.json) · [idle-final.json](docs/measurements/2026-12-27-idle-final.json) · [idle-schedule.png](docs/measurements/2026-12-27-idle-schedule.png) · [idle-running.png](docs/measurements/2026-12-27-idle-running.png) · [idle-result.png](docs/measurements/2026-12-27-idle-result.png)
+
+## CPU contention removed on a copied deadline
+
+On port 20380 two one-thread workers shared logical CPU 4. Service P95 rose 68.5% with only 1.9% more throughput. A two-hour hold began at 10:45:58 KST. Moved worker 2 to logical CPU 12 and advanced only the expiry in a state copy. At 10:47:16 the idle probe began. After three warm-ups and eight samples per configuration, throughput improved from 2.491 to 6.147 requests/s. The hold cleared at 10:47:22.
+
+The second ordinary workload increased throughput from 2.292 to 3.269 requests/s. Service P95 rose from 455 to 489 ms and queue-inclusive P95 from 455 to 2,569 ms. The workers served 17 and 11 requests. Both 28-request stages passed. Idle scale-in followed at 10:48:14.
+
+[cycle-degrade.json](docs/measurements/2026-12-27-cycle-degrade.json) · [cycle-recover.json](docs/measurements/2026-12-27-cycle-recover.json) · [cycle-burst.json](docs/measurements/2026-12-27-cycle-burst.json) · [cycle-idle.json](docs/measurements/2026-12-27-cycle-idle.json) · [cycle-schedule.png](docs/measurements/2026-12-27-cycle-schedule.png) · [cycle-running.png](docs/measurements/2026-12-27-cycle-running.png) · [cycle-result.png](docs/measurements/2026-12-27-cycle-result.png) · [cycle-burst.png](docs/measurements/2026-12-27-cycle-burst.png)
+
+## Qwen3-8B with the full six-hour hold
+
+On port 20480 two four-thread CPU workers shared the same logical CPUs. Used context 2,048, four sequential requests followed by 16 concurrent requests and eight output tokens. Ten completed and ten hit HTTP 429. The all-success assertion failed. Throughput fell from 0.1206 to 0.0585 requests/s and service P95 rose from 8.90 to 40.02 seconds. The gateway removed the extra replica at 11:04:58 KST. Only worker 2 moved to a separate CPU set. No clock, state or deadline changes were made.
+
+At 17:04:58 the automatic idle retest began. It loaded the trial at 17:05:45 and measured the pair at 17:05:58. Eight 14-token requests per configuration showed 0.196 → 0.293 requests/s and service P95 5.28 → 7.25 seconds. The 49.3% throughput gain met the release policy despite higher latency. The hold cleared at 17:06:30 and the trial was removed.
+
+Four sequential and ten concurrent requests all succeeded. At 17:07:13 nine requests waited. Two replicas were ready by 17:07:28. The gateway kept both at 17:07:39 after throughput increased from 0.236 to 0.354 requests/s. Requests split 10/4. Scale-in followed at 17:08:03.
+
+Repeating the original four plus sixteen requests gave 20/20 successes, split 13/7. Throughput rose from 0.2383 to 0.3386 requests/s. Service P95 rose from 4.23 to 5.16 seconds and queue-inclusive P95 from 4.23 to 27.06 seconds. At 17:09:49 one replica remained. Overall, 44 completed, ten were rejected and none failed during execution. All 34 after recovery succeeded. External CPU load was uncontrolled, so the change in baseline cannot be attributed solely to CPU affinity.
+
+[qwen-long-degrade.json](docs/measurements/2026-12-27-qwen-long-degrade.json) · [qwen-long-recover.json](docs/measurements/2026-12-27-qwen-long-recover.json) · [qwen-long-burst.json](docs/measurements/2026-12-27-qwen-long-burst.json) · [qwen-long-idle.json](docs/measurements/2026-12-27-qwen-long-idle.json) · [qwen-long-repeat.json](docs/measurements/2026-12-27-qwen-long-repeat.json)
+
+## 2026-12-27 · v0.11.0 Node Agent
+
+Windows amd64, isolated gateway on port 20580, KST. The agent saw a refused connection at 19:10:05. The gateway started at 19:10:06 and registration succeeded automatically at 19:10:10. An unauthenticated inventory read returned HTTP 401.
+
+- At 19:10:15 the agent reported a Ryzen 7 5800X with 16 logical CPUs, 41,969 of 130,977 MiB RAM available and one RTX 3070 with 610 of 8,192 MiB VRAM free. A subsequent nvidia-smi reading showed 611 MiB free.
+- Ran the existing recovery-worker.exe as legacy-cpu and loaded stories15M. At 22 seconds after stopping only the agent, the node list was empty, the worker instance was unchanged and chat generated eight tokens. Restarting the agent restored one node at 19:11:47.
+- Verified linked worker, host RAM, VRAM and a 534 MiB worker reservation in the browser. GPU testing covered discovery only. Go 1.24 tests, go vet, JavaScript syntax checks and Linux amd64 cross-build passed. Linux runtime and non-NVIDIA hardware remain unverified.
+
+## 2026-12-27 · v0.12.0 managed worker tests
+
+On Windows amd64 with a Ryzen 7 5800X and RTX 3070 Vulkan0, the agent launched CPU and GPU RPC workers on 20683 and 20684 for gateway 20680. Browser checks covered CPU stop/start and GPU exclusion/readmission. Managed mode rejected the manual groups API with 409, so tests used real model launches. Fixed automatic placement subtracting headroom from the configured VRAM ceiling.
+
+[Final measurements](docs/measurements/2026-12-27-agent012.json) show HTTP 503 above the 4,096 MiB RAM and 512 MiB per-GPU budgets. Two stories15M instances reserved 534 MiB RAM and 150 MiB VRAM. Both stop requests returned 409 while reserved. After simultaneous forced worker termination, two new instances registered at 7.74 seconds and both models were ready within 11.64 seconds. Each worker restarted once and each model recovered once. Each generated eight tokens before and after failure. Both reservations returned to zero on model deletion.
+
+Go tests, vet, JavaScript syntax checks and Linux amd64 cross-build passed. Hardware tests covered one Windows host.
+
+## v0.13.0 · Local validation [JSON](docs/measurements/2026-12-27-agent013.json)
+
+Two stories15M.gguf replicas on Windows (Ryzen 5800X and RTX 3070) used one transfer and one 19,077,344-byte file. Deleting it while pinned returned HTTP 409. After killing the agent child, registration took 1.574 s and both replicas were ready in 9.357 s without another transfer. Two 8-token requests succeeded before and two after failure. In-flight streaming continuity was untested.
+
+Restarting both gateway and agent preserved CPU stop, 2 threads, 2,048 MiB and GPU exclusion. The UI restored both workers online and showed 18.2/128 MiB and node-filtered deployment. Rocky 9 Podman covered registration only. Go tests, vet and JS syntax checks passed.
+
+## v0.14.0 · 2026-12-28 Podman validation
+
+On Rocky 9 WSL2 with rootless Podman 5.8.2, stories15M.gguf ran on CPU and RTX 3070 CUDA0 with 32 prompt and 8 completion tokens per request. Mounting only the WSL library directory failed CUDA initialization. Mounting /usr/lib/wsl read-only resolved it. Layers used CUDA0 with Flash Attention on CPU.
+
+- Killing each of the CPU and WSL GPU containers triggered one systemd restart per trial and inference resumed.
+- After stopping both services, we started the gateway three seconds before the agent. Both models recovered from cache and generated eight tokens each. After the subsequent container kill both workers were ready with two cumulative recoveries each.
+- Both services belonged to the user default.target with Linger=yes. No host reboot was performed.
+- A separate Windows CPU and Vulkan0 trial recovered both replicas after agent child termination. Go tests, vet and JS syntax checks passed.
+
+## v0.15.0 · 2026-12-28 · Live RPC split
+
+Agents downloaded ZIP packages from local HTTP repositories. Both tests used stories15M.gguf (six layers), context 1,024 and an eight-token output limit.
+
+| Environment | Runtime | RPC placement | Generated |
+|---|---|---|---|
+| Native Windows | b9354 | CPU 3 + Vulkan0 3 | 8 tokens |
+| Rocky 9 WSL2 Podman | b13728, 3aac6b710 | CPU 3 + CUDA0 3 | 8 tokens |
+
+Separate trials used the same RTX 3070. Linux added ggml-rpc-server and libggml-rpc.so built from the official image's source commit. Recreating the container with the v0.15.0 image restored the saved model and generated eight tokens. The lab gateway was started separately inside the container.
+
+The Windows management API returned HTTP 409 during active inference service, installed b9354-r2, rejected a bad digest without changing state, rolled back to b9354 and generated again after restart. Both revisions used the same upstream build. Go tests, vet, JS and shell syntax checks passed.
+
+## v0.16.0 · 2026-12-28 · Registry trials [JSON](docs/measurements/2026-12-28-registry016.json)
+
+Two independent gateways each served one agent and two workers. Both ran stories15M.gguf with a 1,024-token context and 32 prompt tokens.
+
+| Environment | Release sequence | RPC layers | Generated tokens |
+|---|---|---|---|
+| Native Windows | b9354 → b9354-r2 → b9354 | CPU 3 + Vulkan0 3 | 8 / 8 / 8 |
+| Rocky 9 WSL2 Podman | b13728 → b13728-r2 → b13728 | CPU 3 + CUDA0 3 | 8 / 8 / 8 |
+
+Both workers reported the target SHA-256 at each stage. Active models blocked release changes with HTTP 409 in both environments. The r2 packages used the same upstream builds. Dedicated ports resolved a startup conflict. The Podman test waited for gateway readiness. The full Go suite, vet and JS syntax checks passed.
+
+In Chrome, Workers applied b9354-r2 and rolled back to the original release. Compatibility changed from 0/1 during verification to 1/1 with the original digest. CPU and Vulkan0 returned online. Package compatibility and worker readiness refresh separately.
+
+## v0.17.0 · 2026-12-28 · Cross-build trials [JSON](docs/measurements/2026-12-28-rpc017.json)
+
+Native Windows (21781) and Rocky 9 WSL2 Podman (21780) passed both directions between b9354 and b9400. b8200 passed its self-check but failed both directions with b9354 and was blocked.
+
+| Environment | Automatic recovery b9354 | Normal update b9400 | Manual rollback b9354 |
+|---|---|---|---|
+| Windows CPU 3 + RTX 3070 Vulkan 3 layers | 8 tokens | 8 tokens | 8 tokens |
+| Podman CPU RPC 6 layers | 8 tokens | 8 tokens | 8 tokens |
+
+Corrupting a dedicated canary GGUF copy caused early server exit after candidate synchronization. Both environments automatically reverted and generated from the original stories15M.gguf. Healthy transitions passed a one-token canary and a separate 32-input, 8-output request. Observed fingerprints were b9354-9777256c3 and b9400-c8914ad4f.
+
+The first Windows manual rollback failed at directory rename and automatically recovered b9400. After bounded retries were added, five records survived restart and manual rollback succeeded. Podman retained history and inference across container replacement. Go tests, vet and JS syntax checks passed.
