@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/ui/kiki-llm-gateway.svg">
   <title>KIKI LLM Gateway</title>
   <link rel="stylesheet" href="/ui/styles.css">
   <script src="/ui/app.js" defer></script>
 </head>
 <body>
-<header class="top"><button id="menu-toggle" aria-label="메뉴" aria-expanded="false">☰</button><b>KIKI LLM Gateway</b><small>{{KIKI_VERSION}}</small><span id="crumb"></span><span id="connection" class="badge">연결 대기</span></header>
+<header class="top"><button id="menu-toggle" aria-label="메뉴" aria-expanded="false">☰</button><b><img src="/ui/kiki-llm-gateway.svg" width="32" height="32" alt=""> KIKI LLM Gateway</b><small>{{KIKI_VERSION}}</small><span id="crumb"></span><span id="connection" class="badge">연결 대기</span></header>
 <main>
 <section id="login" class="panel login">
-  <h1>게이트웨이 콘솔</h1><p>관리 토큰으로 워커 및 모델에 연결하세요.</p>
+  <h1><img src="/ui/kiki-llm-gateway.svg" width="32" height="32" alt=""> 게이트웨이 콘솔</h1><p>관리 토큰으로 워커 및 모델에 연결하세요.</p>
   <form id="login-form"><label>관리 토큰<input id="token" type="password" required autocomplete="off" placeholder="KIKI_WORKER_TOKEN"></label><button>연결</button></form>
   <p id="login-error" role="alert"></p>
 </section>
 <div id="dashboard" hidden>
 <nav aria-label="관리 메뉴">
-<strong class="wordmark">KIKI <small>LLM Gateway</small></strong>
+<strong class="wordmark"><img src="/ui/kiki-llm-gateway.svg" width="32" height="32" alt=""> KIKI <small>LLM Gateway</small></strong>
 <label>게이트웨이<span id="gateway-host"></span></label>
 <button id="find-page">통합 검색 <kbd>Ctrl K</kbd></button>
 <h4>클러스터</h4>

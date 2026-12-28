@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-labelledby="gateway-title">
+  <title id="gateway-title">KIKI LLM Gateway</title>
+  <g stroke="#0b1532" stroke-width="2" stroke-linejoin="round">
+    <path fill="#354975" d="M4 11 4 2Q4 1 5 1.5L12 5Q16 4 20 5L27 1.5Q28 1 28 2V11Q30 19 22 19H10Q2 19 4 11Z"/>
+    <path stroke="none" fill="#46f6d0" d="M6 4 10 6 6 9ZM26 4 22 6 26 9Z"/>
+    <rect x="7" y="8" width="18" height="9" rx="4.5" fill="#0b1532"/>
+    <path stroke="none" fill="#ffe046" d="M10 10h4v4h-4zM18 10h4v4h-4z"/>
+    <path fill="none" stroke-width="4" d="M5 26 16 20 27 26M16 20V28"/>
+    <path fill="none" stroke="#42f5d2" d="M5 26 16 20 27 26M16 20V28"/>
+    <g fill="#42f5d2">
+      <rect x="1" y="23" width="7" height="7" rx="2"/>
+      <rect x="24" y="23" width="7" height="7" rx="2"/>
+      <rect x="13" y="25" width="6" height="6" rx="2"/>
+    </g>
+    <path fill="#fff2d5" d="m16 15 4 4-4 4-4-4Z"/>
+  </g>
+</svg>

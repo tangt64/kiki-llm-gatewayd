@@ -1,4 +1,4 @@
-# kiki-llm-gatewayd
+# <img src="cmd/kiki-gatewayd/web/kiki-llm-gateway.svg" width="44" alt=""> KIKI LLM Gateway
 
 [한국어](README.md) · **English**
 

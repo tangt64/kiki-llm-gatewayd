@@ -18,6 +18,7 @@ func registerUI(mux *http.ServeMux, token string, models, cache, chats, local bo
 	mux.HandleFunc("GET /draft", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/", http.StatusFound) })
 	for route, asset := range map[string]string{
 		"GET /{$}":           "index.html",
+		"GET /ui/kiki-llm-gateway.svg": "kiki-llm-gateway.svg",
 		"GET /ui/app.js":     "app.js",
 		"GET /ui/styles.css": "styles.css",
 	} {
