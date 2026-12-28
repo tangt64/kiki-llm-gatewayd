@@ -4,7 +4,9 @@
 
 [Automatic TLS setup](BETA.en.md) covers single-token enrollment and the certificate status, expiry and renewal schedule in Workers.
 
-**v0.20.0-beta.2** · [Single-use enrollment and TLS 1.3 setup](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.en.md). Issue and revoke grants and inspect encrypted connections in Workers.
+**v0.20.0-beta.2** · [Single-use enrollment and TLS 1.3 setup](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.en.md). Issue and revoke grants and inspect encrypted connections in Workers.
+
+Signed Windows and Linux downloads · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)
 
 **v0.20.0-beta.1** · [Local beta quick start](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.en.md) — Windows and Linux x86-64 builds for evaluation. [Download the first public beta](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 

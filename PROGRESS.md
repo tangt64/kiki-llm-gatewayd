@@ -2,6 +2,13 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
+## v0.20.0-beta.2 · 공개 베타와 로컬 데모
+
+- [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [CI](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52307227176). Linux 및 Podman 설치 시험 통과. Linux TLS 추론에서 인증서 자동 갱신 전후 각각 8토큰을 생성했다.
+- Windows 로컬 데모(25882)에 CPU와 RTX 3070 Vulkan 워커를 TLS로 연결했다. Qwen3-8B Q4_K_M은 입력 23토큰에 `KIKI OK.`(6토큰)로 응답했다. VRAM 여유가 적어 36층 모두 CPU에 배치했다. GPU 및 LAN 성능은 측정하지 않았다.
+- 부하가 높을 때 초기 실행 제한 90초와 짧은 워커 만료 시간으로 실패했다. 모델 크기에 따라 시작 제한 시간을 늘렸고 데모에는 CPU 2스레드와 워커 만료 시간 60초를 적용했다. 상태 수집은 여전히 지연될 수 있다.
+- 두 저장소에서 익명으로 받은 파일 각 10개의 SHA-256이 모두 원본과 일치했다. Windows ZIP 첫 추론 시험은 클라이언트 제한 시간 90초를 넘겼다. 제한만 늘리면 HTTP 503이 발생했다. CPU 2스레드 정책을 사전 설정한 별도 설치에서는 기본 90초 이내에 32토큰 입력과 8토큰 출력을 확인했다.
+
 ## beta.2 · 자동 인증서 검증
 
 Windows에서 `python scripts/test_secure_rpc.py bin/beta2 bin/beta-ci.gguf --ui --auto` 통과. 에이전트에 접속 주소, 호스트, CA 파일, 저장 경로를 따로 지정하지 않았다. 수명 60초로 시험했고 42초 후 서버 인증서 만료가 12:57:52 UTC에서 12:58:34 UTC로 바뀌었다. 서버 지문은 변경되고 CA 지문은 유지됐다. stories15M 6층 CPU RPC 추론은 갱신 전 32→8, 갱신 후 33→8토큰이었다. Chrome에서 자동 발급, 만료일, 갱신 예정, 아이콘 로드, 발급 및 폐기를 확인했다. 임시 브라우저에는 검증된 서버 키만 지정했다. 기존 수동 PEM 경로도 Chrome 및 32→8토큰 추론을 통과했다. Go 테스트와 vet 통과. 별도 장치 간 시험은 남아 있다.

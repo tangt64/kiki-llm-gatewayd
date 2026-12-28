@@ -2,6 +2,13 @@
 
 [한국어](PROGRESS.md) · **English**
 
+## v0.20.0-beta.2 · Public prerelease and local demo
+
+- [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [CI](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52307227176). Linux and Podman smoke tests passed. Linux TLS inference returned eight tokens both before and after automatic certificate renewal.
+- Windows loopback demo on port 25882 with two TLS workers (CPU and RTX 3070 Vulkan). Qwen3-8B Q4_K_M returned `KIKI OK.` (23 input, 6 output tokens). All 36 layers ran on CPU due to limited free VRAM. This run does not measure GPU or LAN performance.
+- Under contention the initial 90-second startup limit and short worker TTL caused failures. Startup now scales with model size. This demo uses two CPU threads and a 60-second TTL. Telemetry can still lag.
+- All ten assets from each public release matched the local SHA-256 hashes. The first Windows ZIP inference check hit its 90-second client timeout. A longer timeout alone yielded HTTP 503. A fresh installation with a two-thread CPU policy passed within the original limit (32 input and 8 output tokens).
+
 ## beta.2 · Automatic certificate validation
 
 Windows passed `python scripts/test_secure_rpc.py bin/beta2 bin/beta-ci.gguf --ui --auto` without passing the agent an endpoint, host ID, CA file or identity path. With a 60-second test lifetime, expiry advanced from 12:57:52 UTC to 12:58:34 UTC after 42 seconds. The leaf fingerprint changed and the CA stayed the same. Six-layer stories15M CPU RPC produced 32→8 and 33→8 tokens before and after renewal. Chrome verified issuance mode, expiry, renewal schedule, icon loading, grant creation and revocation using a verified server key in a temporary profile. Manual PEM also passed Chrome and 32→8 token inference. Go tests and vet passed. Separate physical hosts remain untested.

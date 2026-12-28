@@ -4,7 +4,9 @@
 
 [자동 TLS 설정](BETA.md)에서 가입 토큰만으로 노드를 연결하는 방법을 확인할 수 있다. 워커 화면에 인증서 상태·만료·갱신 일정이 표시된다.
 
-**v0.20.0-beta.2** · [일회용 노드 가입 및 TLS 1.3 설정](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.md). 워커 화면에서 가입 토큰을 발급·폐기하고 암호화 연결을 확인한다.
+**v0.20.0-beta.2** · [일회용 노드 가입 및 TLS 1.3 설정](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.md). 워커 화면에서 가입 토큰을 발급·폐기하고 암호화 연결을 확인한다.
+
+서명된 Windows·Linux 배포 파일 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)
 
 **v0.20.0-beta.1** · [로컬 베타 시작하기](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.md) — Windows와 Linux x86-64용 평가판입니다. [첫 공개 베타 다운로드](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
