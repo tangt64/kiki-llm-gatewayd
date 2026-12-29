@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+engine=${ENGINE:-podman}
+ctx=$(mktemp -d)
+trap 'rm -rf "$ctx"' EXIT
+archive=${RUNTIME_ARCHIVE:-$ctx/runtime.tar.gz}
+if [[ ! -f "$archive" ]]; then
+ curl -fsSL --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b9400/llama-b9400-bin-ubuntu-x64.tar.gz -o "$archive"
+fi
+echo "48a6e10175d3152ee76dc8c7a9c591a72700addc8b833c118621227909541a89  $archive" | sha256sum -c -
+mkdir "$ctx/runtime"
+tar xzf "$archive" --strip-components=1 -C "$ctx/runtime"
+cp LICENSE THIRD_PARTY_NOTICES.md "$ctx/"
+cp "${GO_LICENSE:-$(go env GOROOT)/LICENSE}" "$ctx/LICENSE-Go.txt"
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$ctx/" ./cmd/kiki-{gatewayd,agent,worker,demo}
+for component in gateway agent demo; do
+ "$engine" build --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.3}" -f "deploy/Containerfile.$component" "$ctx"
+done

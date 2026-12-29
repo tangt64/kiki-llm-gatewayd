@@ -1,0 +1,25 @@
+[Unit]
+Description=KIKI gateway
+
+[Container]
+Image=ghcr.io/tangt64/kiki-gateway:v0.20.0-beta.3
+Network=kiki.network
+EnvironmentFile=%h/.config/kiki/gateway.env
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+Tmpfs=/tmp:rw,nosuid,nodev,size=128m
+NetworkAlias=gateway
+PublishPort=127.0.0.1:28443:28443
+Volume=kiki-gateway.volume:/data
+Volume=%h/.config/kiki/models:/models:ro,z
+HealthCmd=curl -kfSs https://127.0.0.1:28443/health
+HealthOnFailure=kill
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

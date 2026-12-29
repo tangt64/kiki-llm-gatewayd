@@ -2,6 +2,10 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
+## v0.20.0-beta.3 · Container candidate
+
+Gateway and Agent use SHA-256 checked b9400 CPU RPC binaries. Gateway stores CA, chats and model state in its volume. Agent stores identity and cache separately. The scratch guest receives only the public CA, its own TLS key, guest and inference credentials. Only loopback HTTPS ports 28443 and 29443 are published. The gateway still runs llama-server.
+
 ## Private CA and live certificate rotation
 
 `-tls-auto` persists a P-256 CA and server key pair under the state directory’s `tls` folder. Invitations contain the configured HTTPS origin, host ID, public CA and a nonce. Agents and workers validate hostname and chain against a dedicated trust pool. Node authentication uses the existing per-node bearer credential. After two thirds of the lifetime the gateway persists a fresh server key and certificate for new handshakes. Renewal failure keeps the previous certificate until expiry and is reported in the UI. Manual PEM and automatic TLS are mutually exclusive.

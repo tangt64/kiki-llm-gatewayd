@@ -4,6 +4,10 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
+## v0.20.0-beta.3 · Container candidate
+
+[Container guide](BETA.en.md) · Local build only. Three non-root images and tag-triggered GHCR workflow. No published tag yet.
+
 ## v0.20.0-beta.2 · Public beta
 
 Added [secure enrollment](BETA.en.md), TLS 1.3 RPC, per-node connection status and immediate revocation. Verified Windows CPU inference and Chrome controls. [Release](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)

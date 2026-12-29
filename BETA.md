@@ -3,6 +3,33 @@
 
 **로컬 평가용 후보판**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
 
+## v0.20.0-beta.3 · 컨테이너 배포 후보
+
+Linux amd64에서 Go 1.24+, Podman, podman-compose, OpenSSL, curl, Python 3를 준비하고 저장소 루트에서 실행한다. Docker는 빌드 전 ENGINE=docker를 export한다. 전용 빈 디렉터리를 사용하고 아래 모델 경로를 실제 stories15M.gguf로 변경한다.
+
+```bash
+bash deploy/images.sh
+work=$(mktemp -d ~/kikiXXXXXX)
+cp deploy/{compose.yaml,bootstrap.sh} "$work/"
+mkdir "$work/models"
+cp /path/to/stories15M.gguf "$work/models/demo.gguf"
+chmod 755 "$work/models"
+chmod 644 "$work/models/demo.gguf"
+cd "$work"
+export PREFIX=localhost
+bash bootstrap.sh
+```
+
+Gateway https://127.0.0.1:28443 인증 정보는 gateway.env에 있으며 인증서 내부 이름은 gateway다. Demo https://127.0.0.1:29443 초대 코드는 demo.env의 KIKI_DEMO_TOKEN이다. 디렉터리를 비공개로 유지한다. 데모 인증서는 30일간 유효하다. Quadlet은 별도 환경의 ~/.config/kiki에 동일 파일 구조를 준비하고 deploy/quadlet/*을 ~/.config/containers/systemd에 복사한다. 로컬 이미지명으로 변경하고 사용자 systemd 재로드 후 kiki-gateway를 시작한다. 해당 CA를 ca.pem으로 내보내고 신규 가입 토큰을 agent.env에 넣어 kiki-agent를 시작한다. stories 모델을 올리고 kiki-demo를 시작한다. 두 환경 간 포트나 가입 정보를 공유하지 않는다. images 워크플로는 일치하는 베타 태그 푸시 시 빌드 및 시험 후 GHCR로 배포한다.
+
+## 소스 빌드 게스트 배포 (beta.2 이후)
+
+전용 게이트웨이를 127.0.0.1:25901에 두고 워커, 모델 폴더, 인증 정보와 상태 디렉터리를 분리한다. 운영 시 백엔드 대화 저장과 로컬 UI를 끄고 대상 모델을 먼저 실행한다. `go build ./cmd/kiki-demo`로 빌드한다. 게스트 프로세스에는 백엔드 추론 키를 `KIKI_API_TOKEN`으로, 별도 난수 32바이트의 16진수 초대 코드를 `KIKI_DEMO_TOKEN`으로 제공한다. 관리자 키 접근 권한이 없는 별도 계정으로 실행한다.
+
+`kiki-demo -listen :443 -cert fullchain.pem -key privkey.pem -port 25901 -model stories`
+
+게스트 포트만 공개한다. 로컬 뷰어나 익명 미리보기는 프록시로 공개하지 않는다. 정적 페이지는 공개하며 루프백 외부에서 POST /ask는 게스트 Bearer 인증이 필수다. 입력 768바이트, 출력 48토큰, 60초, 동시 2건, 프로세스별 고정 1분 구간당 12건으로 제한한다. 초대 코드는 변경 후 재시작한다. 공개 전 IP별 제한과 OS 자원 할당량도 설정한다. 게스트 변수 생략 시 로컬 미리보기 기본값은 127.0.0.1:25900이다.
+
 ## 토큰 하나로 연결하기 · 자동 TLS
 
 1. 게이트웨이에 서로 다른 관리용 `KIKI_WORKER_TOKEN`과 추론용 `KIKI_API_TOKEN`을 설정하고 models 폴더를 만든다. 양쪽 장치의 PATH에 RPC 지원 llama.cpp를 준비한다.

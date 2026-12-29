@@ -3,6 +3,33 @@
 
 This local evaluation candidate runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
 
+## v0.20.0-beta.3 · Container candidate
+
+From repository root on Linux amd64 with Go 1.24+, Podman, podman-compose, OpenSSL, curl and Python 3. For Docker set ENGINE=docker before building. Use a fresh private directory per stack. Replace the fixture path with stories15M.gguf.
+
+```bash
+bash deploy/images.sh
+work=$(mktemp -d ~/kikiXXXXXX)
+cp deploy/{compose.yaml,bootstrap.sh} "$work/"
+mkdir "$work/models"
+cp /path/to/stories15M.gguf "$work/models/demo.gguf"
+chmod 755 "$work/models"
+chmod 644 "$work/models/demo.gguf"
+cd "$work"
+export PREFIX=localhost
+bash bootstrap.sh
+```
+
+Gateway https://127.0.0.1:28443 uses gateway.env and the internal certificate name gateway. Demo https://127.0.0.1:29443 uses KIKI_DEMO_TOKEN from demo.env. Keep this directory private. Demo certificate lasts 30 days. For Quadlet use a separate stack with the same file layout under ~/.config/kiki. Copy deploy/quadlet/* to ~/.config/containers/systemd, substitute local image names, reload systemd user units, start kiki-gateway, export its own ca.pem, issue a fresh invitation in agent.env, start kiki-agent, load stories and start kiki-demo. Never share ports or identities between stacks. The images workflow builds and tests before pushing on matching beta tags.
+
+## Guest deployment from source (after beta.2)
+
+Run a dedicated gateway on 127.0.0.1:25901 with its own worker, model directory, credentials and state. Disable chat storage and local UI on that backend in production. Load the chosen model first. Build with `go build ./cmd/kiki-demo`. Give the guest process only the backend inference secret in `KIKI_API_TOKEN` and a separate random 32-byte hex invite in `KIKI_DEMO_TOKEN`. Run under a dedicated restricted account with no access to admin keys.
+
+`kiki-demo -listen :443 -cert fullchain.pem -key privkey.pem -port 25901 -model stories`
+
+Expose only the guest listener. Never proxy the local viewer or anonymous preview. The static page is public. POST /ask requires the guest bearer token outside loopback. One prompt up to 768 bytes, 48 output tokens, 60 seconds, two concurrent requests, 12 per fixed minute per process. Rotate by restarting with a new invite. Apply edge IP limits and OS resource quotas before public rollout. Local preview defaults to 127.0.0.1:25900 without an invite when the guest variable is unset.
+
 ## Single-token enrollment with automatic TLS
 
 1. On the gateway set distinct `KIKI_WORKER_TOKEN` (admin) and `KIKI_API_TOKEN` (inference) and create the models directory. Put RPC-enabled llama.cpp on PATH on both machines.

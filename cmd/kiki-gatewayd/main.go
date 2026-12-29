@@ -41,7 +41,7 @@ func main() {
 	canary := flag.String("runtime-canary", "", "optional local GGUF for post-update one-token RPC inference")
 	registryFile := flag.String("runtime-registry", "", "trusted runtime catalog for managed cluster")
 	llamaBin := flag.String("llama-bin", "llama-server", "managed llama-server executable")
-	workerTTL := flag.Duration("worker-ttl", 8*time.Second, "worker heartbeat expiry")
+	workerTTL := flag.Duration("worker-ttl", 20*time.Second, "worker heartbeat expiry")
 	cacheDir := flag.String("cache-dir", "", "enable managed GGUF cache in a dedicated directory")
 	cacheMiB := flag.Int64("cache-mib", 20480, "maximum cached and in-flight model bytes in MiB")
 	cacheLocal := flag.Bool("cache-local-http", false, "allow HTTP downloads from loopback mirrors")

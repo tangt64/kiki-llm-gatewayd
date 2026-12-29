@@ -2,6 +2,15 @@
 
 [한국어](TODO.md) · **English**
 
+## v0.20.0-beta.3 · Container candidate
+
+- [ ] Docker Engine CI, GHCR package visibility, signing/SBOM, Quadlet boot recovery and GPU validation. Remove initial model readiness race.
+
+## P0 follow-up
+
+- [x] CPU RPC auto threads (1–2), heartbeat grace and isolated chat process. See PROGRESS and BETA.
+- [ ] Validate prolonged saturation and hard disconnects with the new 20 s expiry (previously 8 s). Verify OS quotas and perimeter controls on a dedicated external host.
+
 ## Certificate operations
 
 - [x] Automatic server issuance and renewal, single-token join and console expiry display

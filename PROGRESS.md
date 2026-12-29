@@ -2,6 +2,21 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
+## v0.20.0-beta.3 · 컨테이너 배포 후보
+
+Rocky-9 WSL 루트리스 Podman 5.8.2 및 podman-compose 1.5.0에서 이미지 3종을 빌드했다. stories15M CPU 6층, 194 MiB를 예약하고 TLS RPC로 추론했다. Agent 및 Gateway를 각각 SIGKILL로 종료한 뒤 게스트 HTTPS 추론 200을 각각 8초, 5초에 재확인했다. 측정에는 조회 간격이 포함된다. 별도 포트의 신규 설치에서 모델 생성 시 일시적 503이 재현됐으며 자동 재시도로 추론에 성공했다. Linux Go 전체 시험 통과, Quadlet dry-run 6개 유닛 생성. WSL 재시작 없음.
+
+## 2026-12-29 · P0 부하 및 게스트 격리 시험 (개발 빌드)
+
+Windows Ryzen 7 5800X. 신규 로컬 ZIP은 기본 제한 90초 안에 입력 32·출력 8토큰 추론에 성공했다. 공개 beta.2 바이너리는 그대로다. 기본 시험은 동시 6건으로 40/40 성공했다. 두 부하 시험을 동시에 시작하고 처음 45초간 CPU 부하 프로세스 12개를 실행했다. 요청당 최대 16토큰이며 전체 시간에는 부하 종료 후 남은 요청도 포함한다.
+
+| CPU 모델 | 동시성 | HTTP 200 | 전체 시간 | 중앙값 / p95 | 워커 조회 |
+|---|---:|---:|---:|---:|---:|
+| Qwen3-8B Q4_K_M, TLS | 2 | 6/6 | 57.90초 | 18.66 / 23.93초 | 114 |
+| stories15M | 8 | 600/600 | 70.87초 | 0.44 / 3.04초 | 140 |
+
+게이트웨이 직접 호출에서 503, 워커 인스턴스 변경, 조회 실패 모두 0건이었다. 별도 게스트 시험에서 동시 6건 중 2건은 200, 4건은 429였다. 관리 및 원본 추론 경로는 404였다. HTTPS에서 토큰 누락과 오입력은 401, 정상 인증 후 모델 변경 시도는 400이었다. Go 전체 시험을 통과했다. 외부망 및 GPU 적재는 시험하지 않았다.
+
 ## v0.20.0-beta.2 · 공개 베타와 로컬 데모
 
 - [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [CI](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52307227176). Linux 및 Podman 설치 시험 통과. Linux TLS 추론에서 인증서 자동 갱신 전후 각각 8토큰을 생성했다.

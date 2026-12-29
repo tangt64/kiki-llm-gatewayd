@@ -1,0 +1,21 @@
+[Unit]
+Description=KIKI agent
+Wants=kiki-gateway.service
+After=kiki-gateway.service
+[Container]
+Image=ghcr.io/tangt64/kiki-agent:v0.20.0-beta.3
+Network=kiki.network
+EnvironmentFile=%h/.config/kiki/agent.env
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+Tmpfs=/tmp:rw,nosuid,nodev,size=128m
+Volume=kiki-agent.volume:/data
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

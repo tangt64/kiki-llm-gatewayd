@@ -4,6 +4,10 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
+## v0.20.0-beta.3 · 컨테이너 배포 후보
+
+[컨테이너 설치 안내](BETA.md) · 비루트 이미지 3종 및 태그 기반 GHCR 워크플로. 로컬 개발 빌드이며 아직 태그를 발행하지 않았다.
+
 ## v0.20.0-beta.2 · 공개 베타
 
 [보안 가입](BETA.md), TLS 1.3 RPC, 노드별 연결 상태 및 즉시 폐기를 추가했다. Windows CPU 실추론과 Chrome 검증 완료. [릴리즈](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)

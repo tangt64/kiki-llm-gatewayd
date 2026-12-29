@@ -2,6 +2,21 @@
 
 [한국어](PROGRESS.md) · **English**
 
+## v0.20.0-beta.3 · Container candidate
+
+Rocky-9 WSL rootless Podman 5.8.2 and podman-compose 1.5.0. Built all three images. stories15M used six CPU layers and a 194 MiB reservation via TLS RPC. Guest HTTPS returned 200 before and after SIGKILL of the agent (8 s) and gateway (5 s), measured to successful polling, including startup and polling delay. Separate clean installation on alternate host ports reproduced a transient 503 on model creation and succeeded on automatic retry. Linux Go suite passed. Quadlet dry-run generated six units. No WSL restart.
+
+## 2026-12-29 · P0 load and guest isolation (working tree)
+
+Windows Ryzen 7 5800X. New local ZIP passed the default 90-second smoke test (32 input, 8 output tokens). The published beta.2 binaries are unchanged. Baseline 40/40 requests at concurrency 6. Started 12 CPU busy loops for the first 45 seconds of two simultaneous runs, 16 output tokens maximum per request. Durations include the tail after synthetic load ended.
+
+| CPU model | Concurrency | HTTP 200 | Duration | Median / p95 | Worker samples |
+|---|---:|---:|---:|---:|---:|
+| Qwen3-8B Q4_K_M, TLS | 2 | 6/6 | 57.90 s | 18.66 / 23.93 s | 114 |
+| stories15M | 8 | 600/600 | 70.87 s | 0.44 / 3.04 s | 140 |
+
+No 503, worker identity change or failed poll. These are gateway requests, bypassing guest quotas. Guest test separately returned two 200 and four 429 for six simultaneous requests. Management and raw inference paths returned 404. HTTPS tests returned 401 for missing and incorrect credentials and 400 for model override with valid credentials. Go suite passed. No external traffic or GPU offload tested.
+
 ## v0.20.0-beta.2 · Public prerelease and local demo
 
 - [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [CI](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52307227176). Linux and Podman smoke tests passed. Linux TLS inference returned eight tokens both before and after automatic certificate renewal.

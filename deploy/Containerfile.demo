@@ -1,0 +1,8 @@
+FROM scratch
+LABEL org.opencontainers.image.licenses="Apache-2.0" org.opencontainers.image.source="https://github.com/tangt64/kiki-llm-gatewayd"
+COPY LICENSE LICENSE-Go.txt THIRD_PARTY_NOTICES.md /opt/kiki/
+COPY --chmod=0755 kiki-demo /opt/kiki/
+ENV SSL_CERT_FILE=/certs/ca.pem
+USER 10001:10001
+ENTRYPOINT ["/opt/kiki/kiki-demo"]
+CMD ["-listen",":29443","-cert","/certs/demo.pem","-key","/certs/demo.key","-gateway","https://gateway:28443","-model","stories"]

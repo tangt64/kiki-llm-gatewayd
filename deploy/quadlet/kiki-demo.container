@@ -1,0 +1,22 @@
+[Unit]
+Description=KIKI demo
+Wants=kiki-gateway.service
+After=kiki-gateway.service
+[Container]
+Image=ghcr.io/tangt64/kiki-demo:v0.20.0-beta.3
+Network=kiki.network
+EnvironmentFile=%h/.config/kiki/demo.env
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+Tmpfs=/tmp:rw,nosuid,nodev,size=128m
+PublishPort=127.0.0.1:29443:29443
+Volume=%h/.config/kiki/certs:/certs:ro,Z
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

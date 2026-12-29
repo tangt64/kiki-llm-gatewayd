@@ -22,6 +22,10 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
+## v0.20.0-beta.3 · Container candidate
+
+[Container guide](BETA.en.md) · Linux amd64 · Docker Compose / Podman Quadlet
+
 ## What works today
 
 Local tests cover Qwen3-8B on a Ryzen 7 5800X, CPU workers sharing one host, and a CPU paired with an RTX 3070. The project still needs validation across a physical LAN, between different GPU vendors, and against a private Hugging Face repository. The console currently uses Korean labels.

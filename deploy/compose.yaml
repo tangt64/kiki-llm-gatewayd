@@ -1,0 +1,37 @@
+x-common: &common
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,size=128m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+services:
+  gateway:
+    <<: *common
+    image: ${PREFIX:-ghcr.io/tangt64}/kiki-gateway:${TAG:-v0.20.0-beta.3}
+    env_file: ./gateway.env
+    ports: ["127.0.0.1:28443:28443"]
+    volumes:
+      - gateway-data:/data
+      - ./models:/models:ro,z
+    healthcheck:
+      test: ["CMD", "curl", "-kfSs", "https://127.0.0.1:28443/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  agent:
+    <<: *common
+    image: ${PREFIX:-ghcr.io/tangt64}/kiki-agent:${TAG:-v0.20.0-beta.3}
+    env_file: ./agent.env
+    volumes: ["agent-data:/data"]
+    depends_on: [gateway]
+  demo:
+    <<: *common
+    image: ${PREFIX:-ghcr.io/tangt64}/kiki-demo:${TAG:-v0.20.0-beta.3}
+    env_file: ./demo.env
+    ports: ["127.0.0.1:29443:29443"]
+    volumes: ["./certs:/certs:ro,Z"]
+    depends_on: [gateway]
+volumes:
+  gateway-data: {}
+  agent-data: {}

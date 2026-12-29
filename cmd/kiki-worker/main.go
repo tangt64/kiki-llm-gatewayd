@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"kiki-llm-gatewayd/internal/nodecache"
 	"log"
 	"net"
@@ -17,6 +18,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -67,7 +69,7 @@ func run() error {
 	executable := flag.String("rpc-bin", "rpc-server", "RPC executable (or ggml-rpc-server)")
 	probe := flag.String("llama-bin", "llama-server", "llama-server executable")
 	device := flag.String("device", "CPU", "one explicitly selected device")
-	threads := flag.Int("rpc-threads", 0, "CPU RPC threads (0 keeps the server default)")
+	threads := flag.Int("rpc-threads", 0, "CPU RPC threads (0 reserves host capacity, max 2)")
 	heartbeatInterval := flag.Duration("heartbeat", 2*time.Second, "worker heartbeat interval")
 	quota := flag.Int64("cpu-quota-mib", 0, "optional per-worker CPU reservation budget (MiB)")
 	supervise := flag.Bool("supervise", false, "restart this worker and its RPC after unexpected exit")
@@ -78,6 +80,9 @@ func run() error {
 	flag.Parse()
 	if *threads < 0 || (*threads > 0 && *device != "CPU") {
 		return fmt.Errorf("rpc-threads must be nonnegative and is only supported on CPU")
+	}
+	if *device == "CPU" && *threads == 0 {
+		*threads = min(2, max(1, runtime.GOMAXPROCS(0)/2))
 	}
 	if *quota < 0 || (*quota > 0 && *device != "CPU") {
 		log.Fatal("invalid CPU quota")
@@ -165,7 +170,7 @@ func run() error {
 		exited = make(chan error, 1)
 		go func() { exited <- cmd.Wait() }()
 	}
-	client := &http.Client{Timeout: 2 * time.Second}
+	client := &http.Client{Timeout: 5 * time.Second}
 	if strings.HasPrefix(token, "node_") {
 		if !*managed || direct || !net.ParseIP(addr).IsLoopback() || !strings.HasPrefix(*gateway, "https://") || *serve != "" {
 			return fmt.Errorf("invalid secure worker settings")
@@ -294,6 +299,10 @@ func run() error {
 		defer res.Body.Close()
 		if res.StatusCode != 200 {
 			return fmt.Errorf("heartbeat status %d", res.StatusCode)
+		}
+		if disk == nil {
+			_, err := io.Copy(io.Discard, io.LimitReader(res.Body, 65536))
+			return err
 		}
 		if disk != nil {
 			var reply struct {

@@ -1,0 +1,13 @@
+FROM ghcr.io/ggml-org/llama.cpp@sha256:d7ad82cd1f1be807ae88e35739457819cdaa67da90d60ac37b3cf548c632d86c
+LABEL org.opencontainers.image.licenses="Apache-2.0" org.opencontainers.image.source="https://github.com/tangt64/kiki-llm-gatewayd"
+COPY LICENSE LICENSE-Go.txt THIRD_PARTY_NOTICES.md /opt/kiki/
+COPY runtime/ /opt/runtime/
+ENV PATH="/opt/kiki:/opt/runtime:/usr/bin:/bin" LD_LIBRARY_PATH=/opt/runtime HOME=/data
+RUN mkdir -p /data && chown 10001:10001 /data
+WORKDIR /data
+USER 10001:10001
+COPY --chmod=0755 kiki-agent kiki-worker /opt/kiki/
+ENV KIKI_NODE_FILE=/data/identity.json
+HEALTHCHECK NONE
+ENTRYPOINT ["/opt/kiki/kiki-agent","join"]
+CMD ["-cache-dir","/data/cache","-gpu-allow","none"]
