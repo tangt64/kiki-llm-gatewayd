@@ -22,7 +22,9 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
-## v0.20.0-beta.3 · Container candidate
+## v0.20.0-beta.3 · Published containers
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)
 
 [Container guide](BETA.en.md) · Linux amd64 · Docker Compose / Podman Quadlet
 

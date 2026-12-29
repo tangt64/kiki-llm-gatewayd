@@ -2,7 +2,13 @@
 
 [한국어](PROGRESS.md) · **English**
 
-## v0.20.0-beta.3 · Container candidate
+## v0.20.0-beta.3 · Published containers
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)
+
+Public linux/amd64 images for gateway, agent and demo. Verified anonymous Podman pulls against all three signed digests and ran HTTPS inference from a clean deployment. Syft SPDX inventories contain 117, 119 and 3 entries respectively. Both releases include 14 files with binary signatures, SBOMs and verification records.
+
+[Docker Compose / Cosign](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429490456) · [Linux / Podman](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429052773)
 
 Rocky-9 WSL rootless Podman 5.8.2 and podman-compose 1.5.0. Built all three images. stories15M used six CPU layers and a 194 MiB reservation via TLS RPC. Guest HTTPS returned 200 before and after SIGKILL of the agent (8 s) and gateway (5 s), measured to successful polling, including startup and polling delay. Separate clean installation on alternate host ports reproduced a transient 503 on model creation and succeeded on automatic retry. Linux Go suite passed. Quadlet dry-run generated six units. No WSL restart.
 

@@ -2,7 +2,13 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
-## v0.20.0-beta.3 · 컨테이너 배포 후보
+## v0.20.0-beta.3 · 컨테이너 공개
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)
+
+Gateway·Agent·Demo linux/amd64 이미지를 공개했다. 익명 Podman pull로 세 이미지의 서명 대상 다이제스트를 대조하고 별도 신규 환경에서 HTTPS 추론에 성공했다. Syft SPDX 목록은 각각 117·119·3개 항목이다. 양쪽 릴리즈에 바이너리 서명·SBOM·검증 기록을 포함해 14개씩 첨부했다.
+
+[Docker Compose / Cosign](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429490456) · [Linux / Podman](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429052773)
 
 Rocky-9 WSL 루트리스 Podman 5.8.2 및 podman-compose 1.5.0에서 이미지 3종을 빌드했다. stories15M CPU 6층, 194 MiB를 예약하고 TLS RPC로 추론했다. Agent 및 Gateway를 각각 SIGKILL로 종료한 뒤 게스트 HTTPS 추론 200을 각각 8초, 5초에 재확인했다. 측정에는 조회 간격이 포함된다. 별도 포트의 신규 설치에서 모델 생성 시 일시적 503이 재현됐으며 자동 재시도로 추론에 성공했다. Linux Go 전체 시험 통과, Quadlet dry-run 6개 유닛 생성. WSL 재시작 없음.
 

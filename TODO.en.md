@@ -2,9 +2,10 @@
 
 [한국어](TODO.md) · **English**
 
-## v0.20.0-beta.3 · Container candidate
+## v0.20.0-beta.3 · Published containers
 
-- [ ] Docker Engine CI, GHCR package visibility, signing/SBOM, Quadlet boot recovery and GPU validation. Remove initial model readiness race.
+- [x] Docker Compose, Podman, GHCR, Cosign, SPDX
+- [ ] Quadlet boot recovery, GPU tests and initial placement race.
 
 ## P0 follow-up
 

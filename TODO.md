@@ -2,9 +2,10 @@
 
 **한국어** · [English](TODO.en.md)
 
-## v0.20.0-beta.3 · 컨테이너 배포 후보
+## v0.20.0-beta.3 · 컨테이너 공개
 
-- [ ] Docker Engine CI, GHCR 공개 범위, 서명·SBOM, Quadlet 부팅 복구 및 GPU 검증. 최초 모델 준비 시점 경쟁 해소.
+- [x] Docker Compose, Podman, GHCR, Cosign, SPDX
+- [ ] Quadlet 부팅 복구, GPU 시험 및 초기 모델 준비 경쟁 해소.
 
 ## P0 후속 검증
 

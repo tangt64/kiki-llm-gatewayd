@@ -1,0 +1,3 @@
+ghcr.io/tangt64/kiki-gateway@sha256:a2cbbef7ee60e80bcf0af88d6df669ec39f2b8143d7f75ed0322f8981dbc7bd5
+ghcr.io/tangt64/kiki-agent@sha256:8df79aab9881a2dd186dcf84e3f728343f4b35d412c0bab1a49272dbbb3838cf
+ghcr.io/tangt64/kiki-demo@sha256:68ec270cb1803ebfcd94933f1cb68d1802b22f7a8007b56c422e8235268a0d06

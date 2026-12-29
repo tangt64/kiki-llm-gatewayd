@@ -4,9 +4,13 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
-## v0.20.0-beta.3 · 컨테이너 배포 후보
+## v0.20.0-beta.3 · 컨테이너 공개
 
-[컨테이너 설치 안내](BETA.md) · 비루트 이미지 3종 및 태그 기반 GHCR 워크플로. 로컬 개발 빌드이며 아직 태그를 발행하지 않았다.
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)
+
+Gateway·Agent·Demo linux/amd64 이미지를 공개했다. 익명 Podman pull로 세 이미지의 서명 대상 다이제스트를 대조하고 별도 신규 환경에서 HTTPS 추론에 성공했다. Syft SPDX 목록은 각각 117·119·3개 항목이다. 양쪽 릴리즈에 바이너리 서명·SBOM·검증 기록을 포함해 14개씩 첨부했다.
+
+[Docker Compose / Cosign](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429490456) · [Linux / Podman](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429052773)
 
 ## v0.20.0-beta.2 · 공개 베타
 

@@ -3,7 +3,18 @@
 
 **로컬 평가용 후보판**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
 
-## v0.20.0-beta.3 · 컨테이너 배포 후보
+## v0.20.0-beta.3 · 컨테이너 공개
+
+공개 이미지 사용 시 images.sh 빌드를 생략하고 아래 접두사를 사용한다. 릴리즈의 images.txt를 Cosign v2.5.3으로 검증한다.
+
+```bash
+export PREFIX=ghcr.io/tangt64
+opts=(--certificate-identity https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.3 --certificate-oidc-issuer https://token.actions.githubusercontent.com)
+while read -r ref; do
+  cosign verify "${opts[@]}" "$ref" || exit 1
+  cosign verify-attestation "${opts[@]}" --type spdxjson "$ref" || exit 1
+done < images.txt
+```
 
 Linux amd64에서 Go 1.24+, Podman, podman-compose, OpenSSL, curl, Python 3를 준비하고 저장소 루트에서 실행한다. Docker는 빌드 전 ENGINE=docker를 export한다. 전용 빈 디렉터리를 사용하고 아래 모델 경로를 실제 stories15M.gguf로 변경한다.
 
@@ -16,7 +27,7 @@ cp /path/to/stories15M.gguf "$work/models/demo.gguf"
 chmod 755 "$work/models"
 chmod 644 "$work/models/demo.gguf"
 cd "$work"
-export PREFIX=localhost
+export PREFIX=ghcr.io/tangt64  # localhost for locally built images
 bash bootstrap.sh
 ```
 

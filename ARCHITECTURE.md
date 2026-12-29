@@ -2,7 +2,7 @@
 
 **한국어** · [English](ARCHITECTURE.en.md)
 
-## v0.20.0-beta.3 · 컨테이너 배포 후보
+## v0.20.0-beta.3 · 컨테이너 공개
 
 Gateway와 Agent는 SHA-256으로 확인한 b9400 CPU RPC 런타임을 사용한다. Gateway는 CA·채팅·모델 상태를, Agent는 가입 정보·캐시를 각각 독립 볼륨에 저장한다. scratch 게스트에는 공개 CA, 자체 TLS 키, 초대 및 추론 토큰만 제공한다. 루프백 HTTPS 28443·29443만 노출한다. llama-server는 여전히 Gateway에서 실행한다.
 

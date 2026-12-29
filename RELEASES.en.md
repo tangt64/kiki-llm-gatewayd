@@ -4,9 +4,13 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
-## v0.20.0-beta.3 · Container candidate
+## v0.20.0-beta.3 · Published containers
 
-[Container guide](BETA.en.md) · Local build only. Three non-root images and tag-triggered GHCR workflow. No published tag yet.
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)
+
+Public linux/amd64 images for gateway, agent and demo. Verified anonymous Podman pulls against all three signed digests and ran HTTPS inference from a clean deployment. Syft SPDX inventories contain 117, 119 and 3 entries respectively. Both releases include 14 files with binary signatures, SBOMs and verification records.
+
+[Docker Compose / Cosign](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429490456) · [Linux / Podman](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52429052773)
 
 ## v0.20.0-beta.2 · Public beta
 

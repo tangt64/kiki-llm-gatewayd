@@ -2,7 +2,7 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
-## v0.20.0-beta.3 · Container candidate
+## v0.20.0-beta.3 · Published containers
 
 Gateway and Agent use SHA-256 checked b9400 CPU RPC binaries. Gateway stores CA, chats and model state in its volume. Agent stores identity and cache separately. The scratch guest receives only the public CA, its own TLS key, guest and inference credentials. Only loopback HTTPS ports 28443 and 29443 are published. The gateway still runs llama-server.
 

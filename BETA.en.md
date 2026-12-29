@@ -3,7 +3,18 @@
 
 This local evaluation candidate runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
 
-## v0.20.0-beta.3 · Container candidate
+## v0.20.0-beta.3 · Published containers
+
+For public images skip images.sh and use the prefix below. Verify images.txt from the release with Cosign v2.5.3.
+
+```bash
+export PREFIX=ghcr.io/tangt64
+opts=(--certificate-identity https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.3 --certificate-oidc-issuer https://token.actions.githubusercontent.com)
+while read -r ref; do
+  cosign verify "${opts[@]}" "$ref" || exit 1
+  cosign verify-attestation "${opts[@]}" --type spdxjson "$ref" || exit 1
+done < images.txt
+```
 
 From repository root on Linux amd64 with Go 1.24+, Podman, podman-compose, OpenSSL, curl and Python 3. For Docker set ENGINE=docker before building. Use a fresh private directory per stack. Replace the fixture path with stories15M.gguf.
 
@@ -16,7 +27,7 @@ cp /path/to/stories15M.gguf "$work/models/demo.gguf"
 chmod 755 "$work/models"
 chmod 644 "$work/models/demo.gguf"
 cd "$work"
-export PREFIX=localhost
+export PREFIX=ghcr.io/tangt64  # localhost for locally built images
 bash bootstrap.sh
 ```
 
