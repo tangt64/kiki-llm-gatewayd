@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       ENGINE: docker
-      TAG: ${{ github.event_name == 'workflow_dispatch' && 'v0.20.0-beta.3' || github.ref_name }}
+      TAG: ${{ github.event_name == 'workflow_dispatch' && 'v0.20.0-beta.4' || github.ref_name }}
       PREFIX: ghcr.io/${{ github.repository_owner }}
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
         run: |
           mkdir evidence
           identity="https://github.com/$GITHUB_WORKFLOW_REF"
-          for role in gateway agent demo; do
+          for role in gateway coordinator agent demo; do
             repo="$PREFIX/kiki-$role"
             image="$repo:$TAG"
             syft "docker:$image" -o "spdx-json=evidence/$role.spdx.json"

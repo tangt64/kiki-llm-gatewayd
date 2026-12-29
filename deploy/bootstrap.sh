@@ -27,18 +27,13 @@ call(){
  printf 'Authorization: Bearer %s\n' "$admin" | curl --noproxy '*' -fsS --max-time 300 --cacert certs/ca.pem --resolve gateway:28443:127.0.0.1 -H @- -H 'Content-Type: application/json' "https://gateway:28443/internal/$1" "${@:2}"
 }
 call enrollment -d '{"host":"pod-cpu","minutes":15}' | python3 -c 'import json,sys;print("KIKI_JOIN_TOKEN="+json.load(sys.stdin)["token"])' >agent.env
-"${compose[@]}" up -d agent
+"${compose[@]}" up -d coordinator agent
 for i in {1..90}; do
  if call workers | python3 -c 'import sys,json;sys.exit(not json.load(sys.stdin))'; then break; fi
  sleep 1
 done
 call workers | python3 -c 'import sys,json;assert json.load(sys.stdin)'
 : >agent.env
-for attempt in {1..12}; do
- if call models -d '{"id":"stories","file":"demo.gguf","context":1024,"overhead_mib":128,"allow_cpu":true}' >/dev/null; then break; fi
- if call models | grep -q '"state":"ready"'; then break; fi
- [[ $attempt != 12 ]] || exit 1
- sleep 3
-done
+call models -d '{"id":"stories","file":"demo.gguf","context":1024,"overhead_mib":128,"allow_cpu":true}' >/dev/null
 "${compose[@]}" up -d demo
 

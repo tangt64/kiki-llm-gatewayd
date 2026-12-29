@@ -3,6 +3,12 @@
 
 This local evaluation candidate runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
 
+## v0.20.0-beta.4 · Coordinator split (local candidate)
+
+The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
+
+Build from this checkout with bash deploy/images.sh and use the Compose steps below with export PREFIX=localhost. Use fresh volumes, including ipc and cache. The four images are local candidates. For Quadlet also install the coordinator, IPC and cache units. Model creation waits for capacity for up to 20 seconds before returning 503. Allow additional time for loading.
+
 ## v0.20.0-beta.3 · Published containers
 
 For public images skip images.sh and use the prefix below. Verify images.txt from the release with Cosign v2.5.3.

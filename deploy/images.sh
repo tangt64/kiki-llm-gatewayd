@@ -13,7 +13,7 @@ mkdir "$ctx/runtime"
 tar xzf "$archive" --strip-components=1 -C "$ctx/runtime"
 cp LICENSE THIRD_PARTY_NOTICES.md "$ctx/"
 cp "${GO_LICENSE:-$(go env GOROOT)/LICENSE}" "$ctx/LICENSE-Go.txt"
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$ctx/" ./cmd/kiki-{gatewayd,agent,worker,demo}
-for component in gateway agent demo; do
- "$engine" build --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.3}" -f "deploy/Containerfile.$component" "$ctx"
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$ctx/" ./cmd/kiki-{gatewayd,coordinator,agent,worker,demo}
+for component in gateway coordinator agent demo; do
+ "$engine" build --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.4}" -f "deploy/Containerfile.$component" "$ctx"
 done

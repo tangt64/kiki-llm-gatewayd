@@ -2,6 +2,12 @@
 
 [한국어](PROGRESS.md) · **English**
 
+## v0.20.0-beta.4 · Coordinator split (local candidate)
+
+The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
+
+Rocky-9 WSL rootless Podman, four containers. stories15M ran six layers plus output on a separate CPU worker, reserving 194 MiB. One POST with zero workers, then Agent startup after 4 seconds, returned 200 in 10.218 s. Guest HTTPS inference returned 200. SIGKILL to next successful inference including polling took 5 s for Coordinator, 9 s for Agent and 6 s for Gateway. Both UI roots returned 200. Go tests, relay round trip and vet passed. Quadlet dry run generated nine units. No WSL restart, separate physical host or GPU test.
+
 ## v0.20.0-beta.3 · Published containers
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)

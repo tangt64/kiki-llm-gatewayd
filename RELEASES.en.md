@@ -4,6 +4,10 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
+## v0.20.0-beta.4 · Coordinator split (local candidate)
+
+The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
+
 ## v0.20.0-beta.3 · Published containers
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)

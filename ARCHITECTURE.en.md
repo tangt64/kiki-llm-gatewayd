@@ -2,6 +2,12 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
+## v0.20.0-beta.4 · Coordinator split (local candidate)
+
+The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
+
+Gateway retains authentication, scheduling, reservations, readiness checks and recovery. A supervised client forwards HTTP and reverse TLS RPC via per-job Unix sockets. Only the two trusted services share /run/kiki. The coordinator has no external network and mounts models and cache read-only. Losing the control socket cancels its child. Each stack needs its own volumes. The coordinator and gateway currently share a host.
+
 ## v0.20.0-beta.3 · Published containers
 
 Gateway and Agent use SHA-256 checked b9400 CPU RPC binaries. Gateway stores CA, chats and model state in its volume. Agent stores identity and cache separately. The scratch guest receives only the public CA, its own TLS key, guest and inference credentials. Only loopback HTTPS ports 28443 and 29443 are published. The gateway still runs llama-server.

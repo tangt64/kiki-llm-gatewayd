@@ -2,6 +2,11 @@
 
 [한국어](TODO.md) · **English**
 
+## v0.20.0-beta.4 · Coordinator split (local candidate)
+
+- [x] Separate coordinator and bounded placement retries.
+- [ ] Test cross-host RPC, GPU and host boot. Measure relay overhead and large-model placement retries.
+
 ## v0.20.0-beta.3 · Published containers
 
 - [x] Docker Compose, Podman, GHCR, Cosign, SPDX

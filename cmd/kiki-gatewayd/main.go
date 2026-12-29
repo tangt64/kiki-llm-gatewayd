@@ -309,7 +309,16 @@ func main() {
 			http.Error(w, "invalid request", 400)
 			return
 		}
+		deadline := time.Now().Add(20 * time.Second)
 		result, err := manager.Start(r.Context(), req)
+		for errors.Is(err, control.ErrCapacity) && time.Now().Before(deadline) {
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(500 * time.Millisecond):
+			}
+			result, err = manager.Start(r.Context(), req)
+		}
 		if err != nil {
 			control.JSON(w, control.ModelErrorStatus(err), map[string]string{"error": err.Error()})
 			return

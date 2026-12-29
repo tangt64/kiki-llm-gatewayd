@@ -2,6 +2,12 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
+## v0.20.0-beta.4 · 추론 코디네이터 분리 (로컬 후보)
+
+컨테이너 Gateway는 GPU와 llama.cpp 없이 동작한다. 별도 Coordinator가 llama-server를 관리하고 모든 모델 레이어와 출력층은 RPC 워커가 담당한다. 네이티브 모드에서는 기존 로컬 런타임도 지원한다.
+
+Rocky-9 WSL 루트리스 Podman 4개 컨테이너에서 stories15M의 6층과 출력층을 별도 CPU 워커에 배치하고 194 MiB를 예약했다. 워커 0개에서 POST 1회 후 4초 뒤 Agent를 시작하자 10.218초에 200을 받았다. 게스트 HTTPS 추론도 200이었다. SIGKILL부터 추론 재성공까지 조회 간격 포함 Coordinator 5초, Agent 9초, Gateway 6초였다. 양쪽 UI 루트 200, Go 테스트·소켓 왕복·vet 통과. Quadlet 모의 실행으로 유닛 9개를 생성했다. WSL 재시작이나 별도 물리 호스트·GPU 시험은 하지 않았다.
+
 ## v0.20.0-beta.3 · 컨테이너 공개
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.3)

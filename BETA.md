@@ -3,6 +3,12 @@
 
 **로컬 평가용 후보판**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
 
+## v0.20.0-beta.4 · 추론 코디네이터 분리 (로컬 후보)
+
+컨테이너 Gateway는 GPU와 llama.cpp 없이 동작한다. 별도 Coordinator가 llama-server를 관리하고 모든 모델 레이어와 출력층은 RPC 워커가 담당한다. 네이티브 모드에서는 기존 로컬 런타임도 지원한다.
+
+현재 소스에서 bash deploy/images.sh로 빌드하고 아래 Compose 절차에서 export PREFIX=localhost를 사용한다. ipc와 cache를 포함해 새 볼륨을 사용한다. 이미지 4개는 로컬 후보 버전이다. Quadlet에는 coordinator와 ipc·cache 유닛도 설치한다. 모델 생성은 용량 부족 시 최대 20초간 재시도한 뒤 503을 반환한다. 모델 로딩 시간은 별도다.
+
 ## v0.20.0-beta.3 · 컨테이너 공개
 
 공개 이미지 사용 시 images.sh 빌드를 생략하고 아래 접두사를 사용한다. 릴리즈의 images.txt를 Cosign v2.5.3으로 검증한다.

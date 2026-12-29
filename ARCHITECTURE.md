@@ -2,6 +2,12 @@
 
 **한국어** · [English](ARCHITECTURE.en.md)
 
+## v0.20.0-beta.4 · 추론 코디네이터 분리 (로컬 후보)
+
+컨테이너 Gateway는 GPU와 llama.cpp 없이 동작한다. 별도 Coordinator가 llama-server를 관리하고 모든 모델 레이어와 출력층은 RPC 워커가 담당한다. 네이티브 모드에서는 기존 로컬 런타임도 지원한다.
+
+Gateway는 인증·스케줄링·예약·준비 상태 확인·복구를 담당한다. 관리 대상 클라이언트가 작업별 Unix 소켓으로 HTTP 및 역방향 TLS RPC를 중계한다. 신뢰하는 두 서비스만 /run/kiki를 공유한다. Coordinator는 외부 네트워크 없이 모델과 캐시를 읽기 전용으로 마운트한다. 제어 연결 종료 시 자식 프로세스를 종료한다. 스택마다 독립 볼륨을 사용한다. 현재 Coordinator와 Gateway는 동일 호스트에 배치한다.
+
 ## v0.20.0-beta.3 · 컨테이너 공개
 
 Gateway와 Agent는 SHA-256으로 확인한 b9400 CPU RPC 런타임을 사용한다. Gateway는 CA·채팅·모델 상태를, Agent는 가입 정보·캐시를 각각 독립 볼륨에 저장한다. scratch 게스트에는 공개 CA, 자체 TLS 키, 초대 및 추론 토큰만 제공한다. 루프백 HTTPS 28443·29443만 노출한다. llama-server는 여전히 Gateway에서 실행한다.
