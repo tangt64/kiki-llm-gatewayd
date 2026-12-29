@@ -2,7 +2,9 @@
 
 [한국어](TODO.md) · **English**
 
-## v0.20.0-beta.4 · Coordinator split (local candidate)
+## v0.20.0-beta.4 · Coordinator split
+
+- [x] GHCR × 4 · Cosign · SPDX · Podman · GitHub · Gitea
 
 - [x] Separate coordinator and bounded placement retries.
 - [ ] Test cross-host RPC, GPU and host boot. Measure relay overhead and large-model placement retries.

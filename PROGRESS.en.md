@@ -2,7 +2,15 @@
 
 [한국어](PROGRESS.md) · **English**
 
-## v0.20.0-beta.4 · Coordinator split (local candidate)
+## v0.20.0-beta.4 · Coordinator split
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)
+
+Public image test on Rocky-9 WSL. All four anonymous pulls matched the signed digests and attached SPDX inventories matched their attestations. Fresh deployment ran stories15M via TLS RPC on six CPU layers plus output (194 MiB). After separate SIGKILLs, the first successful HTTPS inference was observed after 4 s for Coordinator, 6 s for Agent, 7 s for Gateway and 4 s for Demo. One trial each, including polling. Both releases have 15 assets. Windows and Linux archive signatures were verified with OpenSSL. No WSL restart.
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52434989687) · [Linux + Podman](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52434989556)
+
+### Earlier local build
 
 The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
 

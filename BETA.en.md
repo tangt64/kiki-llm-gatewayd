@@ -1,31 +1,32 @@
-# KIKI LLM Gateway v0.20.0-beta.2
+# KIKI LLM Gateway v0.20.0-beta.4
 [한국어](BETA.md) · English
 
 This local evaluation candidate runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
 
-## v0.20.0-beta.4 · Coordinator split (local candidate)
+## v0.20.0-beta.4 · Coordinator split
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)
 
 The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
 
-Build from this checkout with bash deploy/images.sh and use the Compose steps below with export PREFIX=localhost. Use fresh volumes, including ipc and cache. The four images are local candidates. For Quadlet also install the coordinator, IPC and cache units. Model creation waits for capacity for up to 20 seconds before returning 503. Allow additional time for loading.
-
-## v0.20.0-beta.3 · Published containers
-
-For public images skip images.sh and use the prefix below. Verify images.txt from the release with Cosign v2.5.3.
+Use the beta.4 checkout. Download images.txt from the release, verify it as below, then run the Compose bootstrap in a new directory. Keep the model and IPC volumes private. No local build required.
 
 ```bash
 export PREFIX=ghcr.io/tangt64
-opts=(--certificate-identity https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.3 --certificate-oidc-issuer https://token.actions.githubusercontent.com)
+opts=(--certificate-identity https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.4 --certificate-oidc-issuer https://token.actions.githubusercontent.com)
 while read -r ref; do
   cosign verify "${opts[@]}" "$ref" || exit 1
   cosign verify-attestation "${opts[@]}" --type spdxjson "$ref" || exit 1
 done < images.txt
+for role in gateway coordinator agent demo; do
+  podman pull ghcr.io/tangt64/kiki-$role:v0.20.0-beta.4
+done
 ```
+
 
 From repository root on Linux amd64 with Go 1.24+, Podman, podman-compose, OpenSSL, curl and Python 3. For Docker set ENGINE=docker before building. Use a fresh private directory per stack. Replace the fixture path with stories15M.gguf.
 
 ```bash
-bash deploy/images.sh
 work=$(mktemp -d ~/kikiXXXXXX)
 cp deploy/{compose.yaml,bootstrap.sh} "$work/"
 mkdir "$work/models"

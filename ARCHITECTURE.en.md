@@ -2,7 +2,7 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
-## v0.20.0-beta.4 · Coordinator split (local candidate)
+## v0.20.0-beta.4 · Coordinator split
 
 The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
 

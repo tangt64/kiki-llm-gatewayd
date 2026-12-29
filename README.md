@@ -6,7 +6,7 @@
 
 **v0.20.0-beta.2** · [일회용 노드 가입 및 TLS 1.3 설정](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.md). 워커 화면에서 가입 토큰을 발급·폐기하고 암호화 연결을 확인한다.
 
-서명된 Windows·Linux 배포 파일 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)
+서명된 Windows·Linux 배포 파일 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4)
 
 **v0.20.0-beta.1** · [로컬 베타 시작하기](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.md) — Windows와 Linux x86-64용 평가판입니다. [첫 공개 베타 다운로드](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
@@ -20,7 +20,9 @@ Go 게이트웨이와 워커, 가용 메모리 기반 자동 분할 계획 및 �
 
 **현재는 장비 검증 단계다.** [로컬 추론 시험](docs/local-cpu.ko.md)에서 Qwen3-8B를 Ryzen 7 5800X로 실행했고, CPU와 RTX 3070에 반복 레이어를 35개와 1개로 나눠서도 응답을 확인했다. CPU 전용 RPC 워커 역시 같은 PC에서 시험했다. [두 PC의 GPU를 연결하는 실험](ARCHITECTURE.md)은 아직 진행하지 않았다.
 
-## v0.20.0-beta.4 · 추론 코디네이터 분리 (로컬 후보)
+## v0.20.0-beta.4 · 추론 코디네이터 분리
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)
 
 컨테이너 Gateway는 GPU와 llama.cpp 없이 동작한다. 별도 Coordinator가 llama-server를 관리하고 모든 모델 레이어와 출력층은 RPC 워커가 담당한다. 네이티브 모드에서는 기존 로컬 런타임도 지원한다.
 

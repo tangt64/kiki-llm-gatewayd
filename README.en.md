@@ -6,7 +6,7 @@
 
 **v0.20.0-beta.2** · [Single-use enrollment and TLS 1.3 setup](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.en.md). Issue and revoke grants and inspect encrypted connections in Workers.
 
-Signed Windows and Linux downloads · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.2)
+Signed Windows and Linux downloads · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4)
 
 **v0.20.0-beta.1** · [Local beta quick start](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.en.md) — Windows and Linux x86-64 builds for evaluation. [Download the first public beta](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
@@ -22,7 +22,9 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
-## v0.20.0-beta.4 · Coordinator split (local candidate)
+## v0.20.0-beta.4 · Coordinator split
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)
 
 The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.
 

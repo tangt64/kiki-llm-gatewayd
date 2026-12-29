@@ -1,31 +1,32 @@
-# KIKI LLM Gateway v0.20.0-beta.2
+# KIKI LLM Gateway v0.20.0-beta.4
 한국어 · [English](BETA.en.md)
 
 **로컬 평가용 후보판**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
 
-## v0.20.0-beta.4 · 추론 코디네이터 분리 (로컬 후보)
+## v0.20.0-beta.4 · 추론 코디네이터 분리
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)
 
 컨테이너 Gateway는 GPU와 llama.cpp 없이 동작한다. 별도 Coordinator가 llama-server를 관리하고 모든 모델 레이어와 출력층은 RPC 워커가 담당한다. 네이티브 모드에서는 기존 로컬 런타임도 지원한다.
 
-현재 소스에서 bash deploy/images.sh로 빌드하고 아래 Compose 절차에서 export PREFIX=localhost를 사용한다. ipc와 cache를 포함해 새 볼륨을 사용한다. 이미지 4개는 로컬 후보 버전이다. Quadlet에는 coordinator와 ipc·cache 유닛도 설치한다. 모델 생성은 용량 부족 시 최대 20초간 재시도한 뒤 503을 반환한다. 모델 로딩 시간은 별도다.
-
-## v0.20.0-beta.3 · 컨테이너 공개
-
-공개 이미지 사용 시 images.sh 빌드를 생략하고 아래 접두사를 사용한다. 릴리즈의 images.txt를 Cosign v2.5.3으로 검증한다.
+beta.4 태그를 체크아웃하고 릴리즈에서 images.txt를 받아 아래와 같이 검증한다. 새 전용 디렉터리에서 Compose 초기화를 실행한다. 모델 및 IPC 볼륨은 외부에 노출하지 않는다. 로컬 빌드는 생략한다.
 
 ```bash
 export PREFIX=ghcr.io/tangt64
-opts=(--certificate-identity https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.3 --certificate-oidc-issuer https://token.actions.githubusercontent.com)
+opts=(--certificate-identity https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.4 --certificate-oidc-issuer https://token.actions.githubusercontent.com)
 while read -r ref; do
   cosign verify "${opts[@]}" "$ref" || exit 1
   cosign verify-attestation "${opts[@]}" --type spdxjson "$ref" || exit 1
 done < images.txt
+for role in gateway coordinator agent demo; do
+  podman pull ghcr.io/tangt64/kiki-$role:v0.20.0-beta.4
+done
 ```
+
 
 Linux amd64에서 Go 1.24+, Podman, podman-compose, OpenSSL, curl, Python 3를 준비하고 저장소 루트에서 실행한다. Docker는 빌드 전 ENGINE=docker를 export한다. 전용 빈 디렉터리를 사용하고 아래 모델 경로를 실제 stories15M.gguf로 변경한다.
 
 ```bash
-bash deploy/images.sh
 work=$(mktemp -d ~/kikiXXXXXX)
 cp deploy/{compose.yaml,bootstrap.sh} "$work/"
 mkdir "$work/models"

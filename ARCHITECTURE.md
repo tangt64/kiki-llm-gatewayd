@@ -2,7 +2,7 @@
 
 **한국어** · [English](ARCHITECTURE.en.md)
 
-## v0.20.0-beta.4 · 추론 코디네이터 분리 (로컬 후보)
+## v0.20.0-beta.4 · 추론 코디네이터 분리
 
 컨테이너 Gateway는 GPU와 llama.cpp 없이 동작한다. 별도 Coordinator가 llama-server를 관리하고 모든 모델 레이어와 출력층은 RPC 워커가 담당한다. 네이티브 모드에서는 기존 로컬 런타임도 지원한다.
 

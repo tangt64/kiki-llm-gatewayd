@@ -4,7 +4,13 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
-## v0.20.0-beta.4 · 추론 코디네이터 분리 (로컬 후보)
+## v0.20.0-beta.4 · 추론 코디네이터 분리
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)
+
+Rocky-9 WSL 공개 이미지 시험. 익명으로 받은 이미지 4종 모두 서명 다이제스트와 일치했고 첨부 SPDX와 서명된 증명 내용도 대조했다. 새 스택에서 stories15M CPU 6층 및 출력층(194 MiB)을 TLS RPC로 실행했다. 개별 SIGKILL 이후 HTTPS 추론 재성공까지 Coordinator 4초, Agent 6초, Gateway 7초, Demo 4초였다. 각 1회 측정이며 조회 대기 시간을 포함한다. 양쪽 릴리즈에 각각 15개 파일을 첨부했다. Windows·Linux 배포 파일 서명은 OpenSSL로 검증했다. WSL은 재시작하지 않았다.
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52434989687) · [Linux + Podman](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52434989556)
 
 컨테이너 Gateway는 GPU와 llama.cpp 없이 동작한다. 별도 Coordinator가 llama-server를 관리하고 모든 모델 레이어와 출력층은 RPC 워커가 담당한다. 네이티브 모드에서는 기존 로컬 런타임도 지원한다.
 
