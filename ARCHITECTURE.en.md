@@ -2,6 +2,12 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+
+On Windows, `-shared-inspect` checks the loopback listener PID, start time, loaded ggml modules and process GPU counters. The `placement` field on `GET /internal/ui/shared` includes the sample time, dedicated and shared memory and CPU and GPU engine time deltas. A new PID or start time resets the measurement interval. Samples older than 30 seconds and offline results are excluded.
+
+Only the operator-specified GGUF is opened and matched against the model path from `/props`. The first 512 KiB of the startup log must confirm the same load and listener. Repeating blocks and the output head are separate. The UI draws per-index placement only with a complete set of assignments. Memory sizes and module presence never determine layer counts. Process memory contents, raw logs and model paths are never sent to the UI.
+
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 On Windows, `kiki-gatewayd -shared-model Qwen3-8B` checks `/health` and `/v1/models` before forwarding chat for the configured model on the existing loopback server. A different model returns 400. An unavailable server or model returns 503. Managed model directories and runtime registries are incompatible with this mode.

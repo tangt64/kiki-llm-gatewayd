@@ -4,6 +4,10 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+
+Development build. The UI now reports the shared Windows server’s GPU backend, CUDA evidence, process memory and log-based placement. [Test record](PROGRESS.en.md) The Qwen3-8B Q4_K_M file has 36 repeating layers. The existing Windows llama.cpp b9354 server used Vulkan on the RTX 3070 and loaded no CUDA module. Its startup log omitted the layer split, so per-device counts and output placement remain unknown.
+
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [roles.txt](docs/releases/v0.20.0-beta.7/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.7/SHA256SUMS)

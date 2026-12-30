@@ -1,7 +1,26 @@
-# KIKI LLM Gateway v0.20.0-beta.7
+# KIKI LLM Gateway v0.20.0-beta.8
 한국어 · [English](BETA.en.md)
 
-**로컬 평가용 공개 베타**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
+**로컬 평가용 베타**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
+
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰
+
+기존 Windows 서버 `http://127.0.0.1:19326`의 `/health`와 `/v1/models`에서 Qwen3-8B를 먼저 확인한다. PowerShell 7.4 이상에서 한 가지 실행 방법만 선택한다. Windows 배포 파일을 검증하고 압축을 푼 폴더에서 다음 명령을 실행한다. 예시 경로를 현재 서버의 시작 로그와 GGUF 경로로 바꾼다. 게이트웨이만 시작하며 공유 모드에서는 전체 Compose 스택을 실행하지 않는다.
+
+```powershell
+./start_shared.ps1 -ServerLog 'C:\logs\model.err' -GGUF 'C:\models\Qwen3-8B-Q4_K_M.gguf'
+```
+
+소스에서 직접 빌드할 경우 저장소 루트에서 다음 두 명령을 실행한다.
+
+```powershell
+go build -o bin/kiki-beta8.exe ./cmd/kiki-gatewayd
+./scripts/start_shared.ps1 -Gateway ./bin/kiki-beta8.exe -State ./bin/shared8 -Port 19328 -ServerLog 'C:\logs\model.err' -GGUF 'C:\models\Qwen3-8B-Q4_K_M.gguf'
+```
+
+[레이어 배치](http://127.0.0.1:19328/#/layers) · [채팅](http://127.0.0.1:19328/#/chat). `-ServerLog`와 `-GGUF`는 선택 사항이다. 시작 로그는 현재 프로세스 시작 시각과 5초 이내에 생성된 전용 파일이어야 한다. 로그에 모델 경로와 리스너, 적재 완료 및 오프로드 기록이 있어야 배치를 확인할 수 있다. 상세 기록이 없다면 다음 예정된 서버 시작 때 상세 로그를 남긴다. 운영 중인 서버를 재시작할 필요는 없다. CUDA 관찰 컨테이너는 장치 전체 메모리를 표시할 때만 선택적으로 사용한다.
+
+실제 Qwen3-8B로 시험 경로의 연결 장애를 재현하려면 `python scripts/test_shared_recovery.py ./bin/kiki-beta8.exe`를 실행한다. 임시 게이트웨이와 루프백 중계만 생성하며 정상 추론 두 건을 실행한다.
 
 ## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 

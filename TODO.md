@@ -2,6 +2,12 @@
 
 **한국어** · [English](TODO.en.md)
 
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (로컬 검증)
+
+- [x] RTX 3070과 Qwen3-8B의 GGUF 반복층 수, Vulkan 백엔드, CUDA 미사용 및 메모리 확인.
+- [x] 실서버 채팅, 중계 중단·복원과 게이트웨이 재실행 후 대화 복원 확인.
+- [ ] 다음 정기 기동의 상세 로그에서 장치별 실제 레이어 수와 출력층 확인. 공용 서버를 유지한다.
+
 ## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 
 - [x] llama.cpp 없는 CUDA 관찰 이미지 구성, RTX 3070 확인과 Podman 자동 재시작 검증.

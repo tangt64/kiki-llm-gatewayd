@@ -4,7 +4,9 @@ param(
     [string]$Gateway = (Join-Path $PSScriptRoot 'kiki-gatewayd.exe'),
     [string]$State = '.\bin\shared',
     [string]$Report = '.\bin\cuda-report\cuda.json',
-    [ValidateRange(1,65535)][int]$Port = 19327
+    [string]$ServerLog,
+    [string]$GGUF,
+    [ValidateRange(1,65535)][int]$Port = 19328
 )
 $ErrorActionPreference = 'Stop'
 $upstream = 'http://127.0.0.1:19326'
@@ -23,7 +25,9 @@ $secrets = @{}
 foreach ($key in 'KIKI_WORKER_TOKEN','KIKI_API_TOKEN') {
     $secrets[$key] = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 }
-$arguments = "-listen $bind -local-ui -upstream $upstream -shared-model Qwen3-8B -cuda-report `"$sample`""
+$arguments = "-listen $bind -local-ui -upstream $upstream -shared-model Qwen3-8B -shared-inspect -cuda-report `"$sample`""
+if ($ServerLog) { $arguments += ' -shared-log "' + (Resolve-Path -LiteralPath $ServerLog).Path + '"' }
+if ($GGUF) { $arguments += ' -shared-gguf "' + (Resolve-Path -LiteralPath $GGUF).Path + '"' }
 $process = Start-Process -WindowStyle Hidden -FilePath $binary -ArgumentList $arguments -Environment $secrets -WorkingDirectory $root -RedirectStandardError "$root\gateway-$Port.log" -PassThru
 for ($i=0; $i -lt 30; $i++) {
     Start-Sleep -Milliseconds 250

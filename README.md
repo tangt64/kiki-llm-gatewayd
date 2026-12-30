@@ -20,6 +20,10 @@ Go 게이트웨이와 워커, 가용 메모리 기반 자동 분할 계획 및 �
 
 **현재는 장비 검증 단계다.** [로컬 추론 시험](docs/local-cpu.ko.md)에서 Qwen3-8B를 Ryzen 7 5800X로 실행했고, CPU와 RTX 3070에 반복 레이어를 35개와 1개로 나눠서도 응답을 확인했다. CPU 전용 RPC 워커 역시 같은 PC에서 시험했다. [두 PC의 GPU를 연결하는 실험](ARCHITECTURE.md)은 아직 진행하지 않았다.
 
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (로컬 검증)
+
+Qwen3-8B Q4_K_M은 반복 레이어 36개를 가진다. 기존 Windows llama.cpp b9354 서버는 RTX 3070에서 Vulkan을 사용했고 CUDA 모듈은 로드하지 않았다. 현재 시작 로그에 레이어 분할 기록이 없어 CPU·GPU별 층수와 출력층은 미확인이다. [실행 방법](BETA.md) · [연결 복구 실측](PROGRESS.md)
+
 ## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 
 Windows에서 실행 중인 `Qwen3-8B` 한 개를 KIKI의 로컬 UI와 API에서 공유한다. Podman의 `kiki-agent-cuda`는 GPU와 VRAM만 관찰한다. 이 이미지에는 llama.cpp와 모델 가중치가 없으며, 추론 서버의 레이어를 변경하지 않는다. [실행 방법](BETA.md) · [검증 결과](PROGRESS.md)

@@ -22,6 +22,10 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+
+The Qwen3-8B Q4_K_M file has 36 repeating layers. The existing Windows llama.cpp b9354 server used Vulkan on the RTX 3070 and loaded no CUDA module. Its startup log omitted the layer split, so per-device counts and output placement remain unknown. [Setup](BETA.en.md) · [Recovery results](PROGRESS.en.md)
+
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 The local UI and API share the existing Windows `Qwen3-8B` server. Podman runs `kiki-agent-cuda` to observe GPU devices and VRAM only. This image contains no llama.cpp or weights and cannot change inference layer placement. [Setup](BETA.en.md) · [Measurements](PROGRESS.en.md)

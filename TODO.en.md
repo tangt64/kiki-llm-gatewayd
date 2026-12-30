@@ -2,6 +2,12 @@
 
 [한국어](TODO.md) · **English**
 
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+
+- [x] Verify Qwen3-8B block count, RTX 3070 Vulkan backend, absence of CUDA and process memory.
+- [x] Test real chat, relay outage and recovery, and restore the conversation after a gateway restart.
+- [ ] Confirm actual device counts and output assignment from detailed logs at the next scheduled start. Keep the current shared server running.
+
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 - [x] Configure the CUDA observer image without llama.cpp, detect RTX 3070 and verify Podman restart.

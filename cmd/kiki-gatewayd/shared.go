@@ -17,10 +17,11 @@ import (
 
 // Shared mode has no lifecycle authority over the native server.
 type sharedServer struct {
-	origin string
-	token  string
-	model  string
-	report string
+	origin    string
+	token     string
+	model     string
+	report    string
+	inspector *sharedInspector
 }
 
 func validSharedOrigin(u *url.URL) bool {
@@ -36,27 +37,11 @@ func (s sharedServer) ready(ctx context.Context) bool {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	for _, path := range []string{"/health", "/v1/models"} {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.origin+path, nil)
-		if err != nil {
-			return false
-		}
-		if s.token != "" {
-			req.Header.Set("Authorization", "Bearer "+s.token)
-		}
-		res, err := sharedClient.Do(req)
-		if err != nil {
-			return false
-		}
-		b, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
-		res.Body.Close()
-		if err != nil || res.StatusCode != http.StatusOK {
-			return false
-		}
 		var result struct {
 			Status string
 			Data   []struct{ ID string }
 		}
-		if json.Unmarshal(b, &result) != nil {
+		if !s.get(ctx, path, &result) {
 			return false
 		}
 		if path == "/health" {
@@ -81,7 +66,12 @@ func (s sharedServer) status(admin string) http.HandlerFunc {
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		control.JSON(w, 200, map[string]any{"model": s.model, "ready": s.ready(r.Context()), "observer": s.report != "", "cuda": cudaagent.Read(s.report, time.Now())})
+		ready := s.ready(r.Context())
+		var placement *sharedPlacement
+		if ready {
+			placement = s.inspector.current(time.Now())
+		}
+		control.JSON(w, 200, map[string]any{"model": s.model, "ready": ready, "placement": placement, "observer": s.report != "", "cuda": cudaagent.Read(s.report, time.Now())})
 	}
 }
 

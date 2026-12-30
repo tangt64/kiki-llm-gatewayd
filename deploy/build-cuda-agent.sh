@@ -15,4 +15,4 @@ fi
 cp "$license" "$ctx/LICENSE-Go.txt"
 cc -Wall -Wextra -Werror -O2 -o "$ctx/cuda-probe" deploy/cuda-probe.c -ldl
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$ctx/kiki-agent" ./cmd/kiki-agent
-"${ENGINE:-podman}" build --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-agent-cuda:${TAG:-v0.20.0-beta.7}" -f deploy/Containerfile.agent-cuda "$ctx"
+"${ENGINE:-podman}" build --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-agent-cuda:${TAG:-v0.20.0-beta.8}" -f deploy/Containerfile.agent-cuda "$ctx"

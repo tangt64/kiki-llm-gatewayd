@@ -2,7 +2,7 @@
 Description=KIKI coordinator
 
 [Container]
-Image=ghcr.io/tangt64/kiki-coordinator:v0.20.0-beta.7
+Image=ghcr.io/tangt64/kiki-coordinator:v0.20.0-beta.8
 Network=none
 ReadOnly=true
 NoNewPrivileges=true

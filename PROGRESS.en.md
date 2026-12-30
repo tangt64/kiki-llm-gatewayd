@@ -2,6 +2,26 @@
 
 [한국어](PROGRESS.md) · **English**
 
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+
+The Qwen3-8B Q4_K_M file has 36 repeating layers. The existing Windows llama.cpp b9354 server used Vulkan on the RTX 3070 and loaded no CUDA module. Its startup log omitted the layer split, so per-device counts and output placement remain unknown.
+
+2026-12-30 · Existing Windows server at `127.0.0.1:19326`, context 8192, one slot. We matched the PID, start time, model path and port, then checked Vulkan0 in the startup log, the CPU and Vulkan modules and Windows GPU counters for that PID. The process accounted for 3,731 MiB of dedicated and 553 MiB of shared GPU memory. These are independent of card-wide free VRAM.
+
+| Trial | Result |
+|---|---|
+| Chrome streaming | `KIKI OK`, 109.972 s through conversation save |
+| Before interruption | HTTP 200, `KIKI OK`, 30.678 s |
+| Only the test relay stopped | Not ready, HTTP 503 in 0.002 s |
+| Relay restored at the same address | Readiness confirmed in 26 ms, next request HTTP 200, `KIKI OK`, 1.533 s |
+| Idle test gateway terminated and relaunched with the final build | Status API replied in 791 ms. Chrome restored the saved conversation without new inference |
+
+Each successful relay request used 22 input and 5 output tokens, one trial per condition. The second reused 21 input tokens. Readiness and inference were measured separately without controlling queueing on the shared server. Model process failure and uninterrupted in-flight recovery were outside the test.
+
+A separate request used 21 input and 4 output tokens in 18811 ms. Across a 18898.0 ms interval around the request, CPU time for the same PID rose by 72250.0 ms and 3D/Compute GPU engine time rose by 1621.83 ms. Counters sum across threads and engines for the entire shared process.
+
+Go package tests, vet and the JavaScript syntax check passed. No additional llama.cpp instance ran and WSL was not restarted.
+
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 ### 2026-12-30 · Publication checks

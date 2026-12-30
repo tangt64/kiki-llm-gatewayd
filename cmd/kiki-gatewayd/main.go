@@ -37,6 +37,9 @@ var inferenceTransport = &http.Transport{
 func main() {
 	addr := flag.String("listen", "127.0.0.1:8080", "HTTP listen address")
 	upstream := flag.String("upstream", "http://127.0.0.1:8081", "configured llama-server URL")
+	inspect := flag.Bool("shared-inspect", false, "sample the local Windows llama-server process and GPU counters")
+	sharedLog := flag.String("shared-log", "", "trusted current server startup log")
+	sharedGGUF := flag.String("shared-gguf", "", "trusted local GGUF for layer metadata")
 	sharedModel := flag.String("shared-model", "", "use only this existing model on a loopback upstream")
 	cudaReport := flag.String("cuda-report", "", "optional local CUDA observer report for shared mode")
 	modelDir := flag.String("model-dir", "", "enable managed inference from this GGUF directory")
@@ -98,7 +101,13 @@ func main() {
 		defer cache.Close()
 	}
 	upstreamToken := os.Getenv("KIKI_UPSTREAM_TOKEN")
-	shared := sharedServer{target.String(), upstreamToken, *sharedModel, *cudaReport}
+	shared := sharedServer{origin: target.String(), token: upstreamToken, model: *sharedModel, report: *cudaReport}
+	if *inspect || *sharedLog != "" || *sharedGGUF != "" {
+		if *sharedModel == "" || target.Hostname() != "127.0.0.1" {
+			log.Fatal("shared inspection requires a 127.0.0.1 shared model")
+		}
+		shared.inspector = &sharedInspector{logPath: *sharedLog, ggufPath: *sharedGGUF}
+	}
 	if *cudaReport != "" && *sharedModel == "" {
 		log.Fatal("-cuda-report requires -shared-model")
 	}
@@ -151,6 +160,9 @@ func main() {
 	registerUI(mux, workerToken, manager != nil, cache != nil, chats != nil, *local, *sharedModel != "")
 	if *sharedModel != "" {
 		mux.HandleFunc("GET /internal/ui/shared", shared.status(workerToken))
+		if shared.inspector != nil {
+			go shared.inspect(ctx)
+		}
 	}
 	if cache != nil {
 		registerCache(mux, cache, workerToken)

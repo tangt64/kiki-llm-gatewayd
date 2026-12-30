@@ -1,7 +1,26 @@
-# KIKI LLM Gateway v0.20.0-beta.7
+# KIKI LLM Gateway v0.20.0-beta.8
 [한국어](BETA.md) · English
 
-This public evaluation beta runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
+This evaluation beta runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
+
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server
+
+For the existing Windows server, check `/health` and `/v1/models` at `http://127.0.0.1:19326` first. Use PowerShell 7.4 or later and choose one launch method. With the verified Windows archive, run the following from the extracted directory. Replace the sample paths with the server’s actual startup log and GGUF. This starts only the gateway. Do not run the full Compose stack for shared mode.
+
+```powershell
+./start_shared.ps1 -ServerLog 'C:\logs\model.err' -GGUF 'C:\models\Qwen3-8B-Q4_K_M.gguf'
+```
+
+For a source build, run these commands from the repository root.
+
+```powershell
+go build -o bin/kiki-beta8.exe ./cmd/kiki-gatewayd
+./scripts/start_shared.ps1 -Gateway ./bin/kiki-beta8.exe -State ./bin/shared8 -Port 19328 -ServerLog 'C:\logs\model.err' -GGUF 'C:\models\Qwen3-8B-Q4_K_M.gguf'
+```
+
+[Layer view](http://127.0.0.1:19328/#/layers) · [Chat](http://127.0.0.1:19328/#/chat). Both `-ServerLog` and `-GGUF` are optional. Use a dedicated log created within five seconds of the current process start. The log must identify the same model path and listener, successful loading and actual offload. If detail is missing, enable detailed logging at the next scheduled server start. Leave the running server intact. The CUDA observer container is optional for card-wide memory readings.
+
+To exercise the real Qwen3-8B connection path, run `python scripts/test_shared_recovery.py ./bin/kiki-beta8.exe`. It creates only a temporary gateway and loopback relay and makes two successful inference requests.
 
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 

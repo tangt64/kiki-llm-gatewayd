@@ -4,6 +4,10 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (로컬 검증)
+
+공개 전 개발판이다. Windows 공유 서버의 GPU 백엔드, CUDA 사용 근거, 프로세스 메모리, 로그 기반 레이어 배치를 UI에 추가했다. [실제 시험](PROGRESS.md) Qwen3-8B Q4_K_M은 반복 레이어 36개를 가진다. 기존 Windows llama.cpp b9354 서버는 RTX 3070에서 Vulkan을 사용했고 CUDA 모듈은 로드하지 않았다. 현재 시작 로그에 레이어 분할 기록이 없어 CPU·GPU별 층수와 출력층은 미확인이다.
+
 ## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 
 2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [roles.txt](docs/releases/v0.20.0-beta.7/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.7/SHA256SUMS)

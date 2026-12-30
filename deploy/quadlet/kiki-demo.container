@@ -3,7 +3,7 @@ Description=KIKI demo
 Wants=kiki-gateway.service
 After=kiki-gateway.service
 [Container]
-Image=ghcr.io/tangt64/kiki-demo:v0.20.0-beta.7
+Image=ghcr.io/tangt64/kiki-demo:v0.20.0-beta.8
 Network=kiki.network
 EnvironmentFile=%h/.config/kiki/demo.env
 ReadOnly=true

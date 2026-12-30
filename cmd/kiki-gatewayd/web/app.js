@@ -109,7 +109,7 @@ async function refresh() {
     renderSecurity(security,list(inventory));renderRegistry(registry,list(inventory));renderInventory(list(inventory), list(workers));
     renderWorkers(list(workers), list(groups));
     renderTopology(list(workers), list(models), list(groups));
-    renderLayers(list(workers),list(models));
+    renderLayers(list(workers),list(models),shared);
     renderController(list(models),journal);
     deploymentOptions(files,cache,list(workers),list(groups));
     renderModels(list(models), list(groups)); updateChatModel(shared ? renderShared(shared) : list(models));
@@ -1132,7 +1132,11 @@ function renderDisks(workers){
 
 
 let layerKey = null;
-function renderLayers(workers, models) {
+function renderLayers(workers, models, shared) {
+  const native=$("native-layers");
+  native.hidden=!shared;
+  for (const panel of document.querySelectorAll("#layers > .panel")) panel.hidden=!!shared;
+  if (shared) {renderNativePlacement(native,shared);return;}
   const memory = $("gpu-memory");
   memory.replaceChildren();
   const online = new Map(workers.map(w=>[w.id,w.instance]));
@@ -1506,13 +1510,67 @@ function resetHome(){
   finder.close();
   for(const id of ["summary","home-routes","rps-chart","journal-items"]) $(id).replaceChildren();
 }
+function renderNativePlacement(root,shared){
+  const p=shared.placement;
+  const view=node("article",null,"panel section native-model");
+  const title=node("header"),info=node("div");
+  info.append(node("h2",shared.model),node("p",p?"Windows 공유 서버 · PID "+p.pid+" · "+new Date(p.at).toLocaleTimeString("ko-KR")+" 기준":"Windows 공유 서버"));
+  title.append(info,badge(!shared.ready?"연결 대기":p?"측정 중":"정보 대기",p?"good":"warn"));
+  view.append(title);
+  if(!p){
+    view.append(node("p",shared.ready?"서버 프로세스 정보를 기다립니다. Windows에서 -shared-inspect를 활성화했는지 확인하세요.":"공유 서버가 복구되면 배치 정보를 다시 확인합니다."));
+    root.replaceChildren(view);return;
+  }
+  const stats=node("div",null,"native-stats");
+  function stat(label,value,detail){
+    const el=node("div");el.append(node("small",label),node("strong",value),node("small",detail));stats.append(el);
+  }
+  const amount=n=>n==null?"미확인":mib(n);
+  const accelerator=p.backend||"미확인";
+  stat("GPU 백엔드",accelerator,p.device||"시작 로그와 모듈 확인 필요");
+  stat("CUDA",!p.cuda?"미사용":p.backend==="CUDA"&&p.gpu_layers>0?"사용 중":"사용 여부 미확인",p.cuda?"CUDA 모듈 로드됨":"CUDA 모듈 없음");
+  stat("프로세스 전용 GPU 메모리",amount(p.dedicated_mib),"공유 GPU 메모리 "+amount(p.shared_mib));
+  const interval=p.window_ms?(p.window_ms/1000).toFixed(1)+"초 동안":"다음 표본 대기";
+  stat("GPU 엔진 시간",p.gpu_interval_ms==null?"미확인":p.gpu_interval_ms.toLocaleString()+" ms",interval+(p.cpu_interval_ms!=null?" · CPU "+p.cpu_interval_ms.toLocaleString()+" ms":""));
+  view.append(stats);
+  const known=Number.isInteger(p.gpu_layers) && p.layers>0;
+  const label=node("div",null,"native-heading");
+  label.append(node("h3","반복 레이어"+(p.layers?" · "+p.layers+"층":"")),badge(known?"로그 확인":"배치 미확인",known?"good":"warn"));
+  view.append(label);
+  const split=node("div",null,"native-split");
+  for(const [name,value] of [["CPU",known?p.layers-p.gpu_layers+"층":"미확인"],["GPU",known?p.gpu_layers+"층":"미확인"],["출력층",p.output||"미확인"]]){
+    const item=node("div");item.append(node("small",name),node("strong",value));split.append(item);
+  }
+  view.append(split);
+  if(known && list(p.assignments).length===p.layers){
+    const grid=node("div",null,"layer-grid");
+    for(const [index,device] of p.assignments.entries()){
+      const cell=node("span",String(index),"native-cell "+(device==="CPU"?"native-cpu":"native-gpu"));
+      cell.title=index+"번 레이어 · "+device;cell.setAttribute("aria-label",cell.title);
+      grid.append(cell);
+    }
+    view.append(grid,node("p","로그의 레이어 번호 · 회색 CPU · 초록 GPU"));
+  }else if(known){
+    const bar=node("div",null,"native-meter");
+    bar.append(meter("GPU "+p.gpu_layers+" / "+p.layers,p.gpu_layers,p.layers));
+    view.append(bar);
+  }
+  const hint=known?"현재 모델의 시작 로그에서 GPU로 보낸 반복 레이어 수를 확인했습니다.":!p.layers?"GGUF 메타데이터가 필요합니다. 실행 스크립트의 -GGUF 경로를 확인하세요.":!p.log_matched?"현재 프로세스와 일치하는 시작 로그가 없습니다. -ServerLog 경로를 확인하세요.":"현재 시작 로그에 확인 가능한 레이어 수가 없습니다. 다음 정기 시작 때 상세 로그를 남기면 배치를 확인할 수 있습니다.";
+  view.append(node("p",hint,"native-help"));
+  const sources=node("div",null,"native-sources");
+  for (const [name,ok] of [["GGUF",p.layers],["시작 로그",p.log_matched],["CPU 모듈",p.cpu],["Vulkan 모듈",p.vulkan],["CUDA 모듈",p.cuda]])sources.append(badge(name+(ok?" 확인":name.endsWith("모듈")?" 없음":" 미확인"),ok?"good":""));
+  view.append(sources,node("p","GPU 엔진 시간은 이 프로세스의 3D·Compute 엔진 누적 시간 차이입니다. 여러 엔진의 합은 측정 구간보다 클 수 있습니다."));
+  root.replaceChildren(view);
+}
 function renderShared(shared){
   $("shared-panel").hidden=false;
   $("shared-model").textContent=shared.model;
   $("shared-state").textContent=shared.ready?"연결됨 · 기존 서버 사용":"공유 서버 연결 대기";
   const cards=list(shared.cuda?.devices);
   $("shared-gpu").textContent=cards.map(d=>d.name).join(" · ")||(shared.observer?"측정 대기":"연결 안 함");
-  $("shared-vram").textContent=cards.length?cards.map(d=>"VRAM 여유 "+mib(d.free_mib)+" / "+mib(d.total_mib)).join(" · ")+" · 추론 백엔드 미확인":"장치 상태와 채팅 연결은 독립적입니다";
+  $("shared-vram").textContent=cards.length?cards.map(d=>"VRAM 여유 "+mib(d.free_mib)+" / "+mib(d.total_mib)).join(" · "):"장치 상태와 채팅 연결은 독립적입니다";
+  const p=shared.placement;
+  $("shared-backend").textContent=(p?.backend ? p.backend+" · " : "")+"레이어 배치 →";
   return [{state:shared.ready?"ready":"waiting",group:{request:{id:shared.model,model:"shared/"+shared.model}}}];
 }
 function renderHome(workers,models,traffic,journal,shared){
@@ -1559,7 +1617,7 @@ function renderHome(workers,models,traffic,journal,shared){
       if(allocations.length)routes.append(nodes,strip);
     }
   }
-  if(shared)routes.append(node("strong",shared.model),badge(shared.ready?"공유 서버 연결됨":"공유 서버 대기",shared.ready?"good":"warn"),node("p","기존 서버에서 모델을 관리합니다. 워커 예약과 레이어 배치는 제공되지 않습니다."));
+  if(shared)routes.append(node("strong",shared.model),badge(shared.ready?"공유 서버 연결됨":"공유 서버 대기",shared.ready?"good":"warn"),node("p","기존 서버에서 모델을 관리합니다. 레이어 배치 화면에서 확인 가능한 장치 정보를 볼 수 있습니다."));
   else if(!models.length)routes.append(node("p","배포된 모델이 없습니다."));
   const chart=$("rps-chart"),rps=sum("RPS"),now=Date.now();
   if(!traffic.length)series.length=0;

@@ -41,7 +41,7 @@
 <aside id="shared-panel" class="panel" hidden>
 <div><span>공유 추론 서버</span><strong id="shared-model"></strong><small id="shared-state"></small></div>
 <div><span>CUDA Agent · 장치 관찰 전용</span><strong id="shared-gpu"></strong><small id="shared-vram"></small></div>
-<a href="#/chat">채팅 열기 →</a></aside>
+<div class="shared-links"><a href="#/layers" id="shared-backend">레이어 배치 →</a><a href="#/chat">채팅 열기 →</a></div></aside>
 <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
 <dialog id="worker-settings"><form id="worker-settings-form">
 <h2 id="settings-title">워커 실행 설정</h2>
@@ -119,6 +119,7 @@
 <p>측정 중 채팅이 일시 중단됩니다. 자원이 부족하면 최대 24시간 대기하며, 종료 시 기존 배치 설정으로 복귀합니다.</p>
 </section></section>
 <section id="layers" hidden>
+<div id="native-layers" hidden></div>
 <div class="panel section"><header><div><h2>GPU 메모리</h2><p>워커가 보고한 장치 전체 사용량 · 다른 프로그램 포함</p></div></header><div id="gpu-memory"></div></div>
 <div class="panel section"><header><div><h2>모델별 레이어 배치</h2><p>스케줄러 배치 기준 · 숫자는 레이어 번호이며 출력층은 별도입니다.</p></div><a href="#/topology">토폴로지 보기 →</a></header>
 <div id="layer-map"></div></div></section>

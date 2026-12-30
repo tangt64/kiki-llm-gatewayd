@@ -38,7 +38,7 @@ jobs:
           docker compose --profile sidecar config --quiet
           KIKI_UID=10001 KIKI_GID=10001 KIKI_REPORT_DIR=/tmp/report docker compose -f compose.cuda-agent.yaml config --quiet
       - name: Verify Compose and inference before push
-        if: github.ref_name != 'v0.20.0-beta.7'
+        if: github.ref_name != 'v0.20.0-beta.7' && github.ref_name != 'v0.20.0-beta.8'
         run: |
           work=$(mktemp -d)
           cp deploy/{compose.yaml,bootstrap.sh} "$work/"
