@@ -6,11 +6,11 @@
 
 **v0.20.0-beta.2** · [Single-use enrollment and TLS 1.3 setup](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.en.md). Issue and revoke grants and inspect encrypted connections in Workers.
 
-Signed Windows and Linux downloads · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6)
+Signed Windows and Linux downloads · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7)
 
 **v0.20.0-beta.1** · [Local beta quick start](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.en.md) — Windows and Linux x86-64 builds for evaluation. [Download the first public beta](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
-[Apache-2.0](LICENSE) · [GitHub Actions](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52718914969) · [Signing key](beta-public.pem)
+[Apache-2.0](LICENSE) · [GitHub Actions](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815342) · [Signing key](beta-public.pem)
 
 SHA-256 (beta-public.pem) `056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709`
 
@@ -22,9 +22,11 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
-## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 The local UI and API share the existing Windows `Qwen3-8B` server. Podman runs `kiki-agent-cuda` to observe GPU devices and VRAM only. This image contains no llama.cpp or weights and cannot change inference layer placement. [Setup](BETA.en.md) · [Measurements](PROGRESS.en.md)
+
+Five signed Linux amd64 images and their SPDX SBOMs are available. [Image tags and digests](docs/releases/v0.20.0-beta.7/roles.txt)
 
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 

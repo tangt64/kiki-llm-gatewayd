@@ -2,12 +2,12 @@
 
 **한국어** · [English](TODO.en.md)
 
-## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 
 - [x] llama.cpp 없는 CUDA 관찰 이미지 구성, RTX 3070 확인과 Podman 자동 재시작 검증.
 - [x] 기존 Windows 서버만 사용해 Qwen3-8B 일반·스트리밍 응답, 저장과 관찰 중단 중 추론 검증.
 - [ ] 공용 서버에서 확인 가능한 실제 CPU·GPU 레이어 배치 및 CUDA 추론 검증. 공용 서버 중단이나 중복 실행 없이 검증 가능한 범위만 진행.
-- [ ] beta.7 태그 공개 시 다섯 이미지의 서명, SBOM 및 익명 다운로드 검증.
+- [x] beta.7 공개 완료. 이미지 5종의 서명·SBOM, 익명 다운로드와 두 저장소의 첨부 파일 34개 검증. [기록](PROGRESS.md)
 
 ## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 

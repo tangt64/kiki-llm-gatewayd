@@ -2,12 +2,12 @@
 
 [한국어](TODO.md) · **English**
 
-## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 - [x] Configure the CUDA observer image without llama.cpp, detect RTX 3070 and verify Podman restart.
 - [x] Verify regular and streaming Qwen3-8B chat, persistence and inference during observation loss using the existing Windows server.
 - [ ] Validate real CPU/GPU layer placement and CUDA inference when observable on the shared server. Preserve service and avoid duplicate runtimes.
-- [ ] Verify signatures, SBOMs and anonymous downloads for five images at beta.7 publication.
+- [x] Publish beta.7, verify signatures, SBOMs and anonymous downloads for five images, and check all 34 attachments across both releases. [Record](PROGRESS.en.md)
 
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 

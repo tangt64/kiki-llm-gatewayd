@@ -4,11 +4,23 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
-## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 
-개발 중이며 공개 릴리즈는 beta.6이다. Windows에서 실행 중인 `Qwen3-8B` 한 개를 KIKI의 로컬 UI와 API에서 공유한다. Podman의 `kiki-agent-cuda`는 GPU와 VRAM만 관찰한다. 이 이미지에는 llama.cpp와 모델 가중치가 없으며, 추론 서버의 레이어를 변경하지 않는다.
+2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [roles.txt](docs/releases/v0.20.0-beta.7/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.7/SHA256SUMS)
+
+Windows에서 실행 중인 `Qwen3-8B` 한 개를 KIKI의 로컬 UI와 API에서 공유한다. Podman의 `kiki-agent-cuda`는 GPU와 VRAM만 관찰한다. 이 이미지에는 llama.cpp와 모델 가중치가 없으며, 추론 서버의 레이어를 변경하지 않는다.
 
 태그 워크플로에 다섯 번째 이미지의 빌드, Cosign 서명과 SPDX 증명 단계를 구성했다. 로컬 시험에서는 관찰 Agent 종료 후 12.599초 만에 측정이 재개됐다. 기존 Windows 서버에서는 CPU와 Vulkan 모듈이 확인됐다. CUDA 모듈이나 실제 레이어 분할 수는 확인되지 않았다. 이 시험은 CUDA 분할 추론이나 모델 장애 복구를 입증하지 않는다.
+
+| GHCR · Linux amd64 | SPDX 2.3 |
+|---|---|
+| `ghcr.io/tangt64/kiki-gateway:v0.20.0-beta.7` | `gateway.spdx.json` |
+| `ghcr.io/tangt64/kiki-coordinator:v0.20.0-beta.7` | `coordinator.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent:v0.20.0-beta.7` | `agent.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent-cuda:v0.20.0-beta.7` | `agent-cuda.spdx.json` |
+| `ghcr.io/tangt64/kiki-demo:v0.20.0-beta.7` | `demo.spdx.json` |
+
+두 릴리즈에 각각 첨부 파일 17개를 게시했다. Windows 압축에는 `start_shared.ps1`이 포함된다. [Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815588) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815342)
 
 ## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 

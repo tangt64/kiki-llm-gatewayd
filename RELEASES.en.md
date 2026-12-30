@@ -4,11 +4,23 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
-## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
-In development. The published prerelease remains beta.6. The local UI and API share the existing Windows `Qwen3-8B` server. Podman runs `kiki-agent-cuda` to observe GPU devices and VRAM only. This image contains no llama.cpp or weights and cannot change inference layer placement.
+2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [roles.txt](docs/releases/v0.20.0-beta.7/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.7/SHA256SUMS)
+
+The local UI and API share the existing Windows `Qwen3-8B` server. Podman runs `kiki-agent-cuda` to observe GPU devices and VRAM only. This image contains no llama.cpp or weights and cannot change inference layer placement.
 
 The tag workflow now includes build, Cosign signing and SPDX attestation for a fifth image. Local observations resumed 12.599 s after the observer was killed. The existing Windows server loaded CPU and Vulkan modules. We could not confirm a CUDA backend or an actual layer count. This trial does not establish CUDA split inference or model recovery.
+
+| GHCR · Linux amd64 | SPDX 2.3 |
+|---|---|
+| `ghcr.io/tangt64/kiki-gateway:v0.20.0-beta.7` | `gateway.spdx.json` |
+| `ghcr.io/tangt64/kiki-coordinator:v0.20.0-beta.7` | `coordinator.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent:v0.20.0-beta.7` | `agent.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent-cuda:v0.20.0-beta.7` | `agent-cuda.spdx.json` |
+| `ghcr.io/tangt64/kiki-demo:v0.20.0-beta.7` | `demo.spdx.json` |
+
+Both releases contain 17 attachments. The Windows archive includes `start_shared.ps1`. [Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815588) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815342)
 
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 

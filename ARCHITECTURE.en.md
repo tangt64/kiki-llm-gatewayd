@@ -2,11 +2,13 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
-## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 
 On Windows, `kiki-gatewayd -shared-model Qwen3-8B` checks `/health` and `/v1/models` before forwarding chat for the configured model on the existing loopback server. A different model returns 400. An unavailable server or model returns 503. Managed model directories and runtime registries are incompatible with this mode.
 
 `kiki-agent cuda-observe` enumerates CUDA UUIDs through `/dev/dxg` and the read-only WSL driver. Every three seconds it matches the nvidia-smi samples and atomically replaces `cuda.json` in a dedicated directory. It needs no network, token or model volume. The admin endpoint `GET /internal/ui/shared` excludes samples older than 12 seconds. These observations never reserve VRAM for the shared model. Losing the observer does not trigger model recovery.
+
+The shared setup uses only `kiki-agent-cuda` from the five published images. The native gateway and existing server run on Windows. Each row in `roles.txt` lists the role, tag and signed digest reference. [roles.txt](docs/releases/v0.20.0-beta.7/roles.txt)
 
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 

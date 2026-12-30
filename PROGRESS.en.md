@@ -2,7 +2,21 @@
 
 [한국어](PROGRESS.md) · **English**
 
-## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
+
+### 2026-12-30 · Publication checks
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [roles.txt](docs/releases/v0.20.0-beta.7/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.7/SHA256SUMS)
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815588) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815342)
+
+Both repositories point the tag at `9ed7fa4`. CI passed Go tests and vet, JavaScript syntax checks, native archive checks and validation of both Compose configurations. The beta.7 workflows skipped steps that would launch extra inference servers. During publication, `/health` and `/v1/models` confirmed that the existing Windows server was healthy and served Qwen3-8B. No new inference ran and WSL stayed up.
+
+- Cosign signed five Linux amd64 GHCR digests and issued SPDX 2.3 attestations. CI verified both against the tag workflow certificate identity and OIDC issuer.
+- We accessed manifests, configurations, signatures and attestations anonymously. SHA-256 matched for 19 distinct layers (134,451,137 bytes). All five subject digests and attested SBOMs matched the release evidence.
+- We verified four detached signatures with the existing public key, covering both archives, release.json and SHA256SUMS. Anonymous downloads of all 17 attachments on each forge matched the originals byte for byte.
+
+### Local trials before publication
 
 2026-12-30 · Windows WinGet llama.cpp b9354, Qwen3-8B Q4_K_M, context 8192, one slot. We kept the existing `127.0.0.1:19326` server and authentication settings. WSL could not reach that loopback endpoint directly. We left WSL running and launched no additional llama-server, RPC server or model.
 

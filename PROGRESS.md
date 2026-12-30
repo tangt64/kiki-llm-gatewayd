@@ -2,7 +2,21 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
-## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
+
+### 2026-12-30 · 공개 검증
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [roles.txt](docs/releases/v0.20.0-beta.7/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.7/SHA256SUMS)
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815588) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815342)
+
+GitHub와 Gitea의 태그 커밋은 `9ed7fa4`다. CI에서 Go 테스트와 vet, JavaScript 구문 검사, 네이티브 압축 파일과 두 Compose 구성 검사를 통과했다. 별도 추론 서버를 띄우는 단계는 beta.7에서 건너뛰었다. 공개 작업 중 기존 Windows 서버의 `/health`와 `/v1/models`에서 정상 상태와 Qwen3-8B를 확인했다. 추가 추론이나 WSL 재시작은 하지 않았다.
+
+- GHCR Linux amd64 이미지 5종의 다이제스트에 Cosign으로 서명하고 SPDX 2.3 증명서를 발급했다. CI에서 태그 워크플로의 인증서와 OIDC 발급자를 지정해 두 종류의 서명을 검증했다.
+- GHCR에서 인증 정보 없이 매니페스트, 구성, 서명과 증명서를 확인했다. 중복을 제외한 레이어 19개(134,451,137바이트)의 SHA-256을 검증했다. 다섯 증명서의 대상과 SBOM이 배포 자료와 일치했다.
+- 기존 공개 키로 Windows·Linux 압축 파일, release.json과 SHA256SUMS의 분리 서명 4개를 검증했다. GitHub·Gitea 첨부 파일을 각각 17개씩 익명으로 내려받아 원본과 바이트 단위로 대조했다.
+
+### 공개 전 로컬 시험
 
 2026-12-30 · Windows WinGet llama.cpp b9354, Qwen3-8B Q4_K_M, 문맥 8192, 슬롯 1개. 기존 `127.0.0.1:19326` 서버와 인증 설정을 유지했다. WSL에서는 이 루프백 주소에 직접 접속되지 않았다. WSL을 재시작하지 않았고 별도 llama-server, RPC 서버나 모델을 실행하지 않았다.
 
