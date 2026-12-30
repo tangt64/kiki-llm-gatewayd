@@ -21,6 +21,8 @@ import (
 
 	"kiki-llm-gatewayd/internal/control"
 	"kiki-llm-gatewayd/internal/nodecache"
+	"kiki-llm-gatewayd/internal/remote"
+	"sync/atomic"
 )
 
 func main() {
@@ -101,6 +103,7 @@ func main() {
 			log.Fatal(err)
 		}
 	}
+	var local atomic.Value
 	endpoint := strings.TrimRight(*gateway, "/") + "/internal/nodes/heartbeat"
 	n := control.Node{HostID: *id, OS: runtime.GOOS, Arch: runtime.GOARCH, CPU: cpuName(ctx), Threads: runtime.NumCPU()}
 	var rt *control.RuntimeManager
@@ -114,6 +117,22 @@ func main() {
 		}
 		defer m.disk.Close()
 		m.disk.LockOwner()
+		if os.Getenv("KIKI_COORDINATOR_OFFER") == "1" {
+			if !secure || !*manage {
+				log.Fatal("coordinator requires secure managed node")
+			}
+			nonce := make([]byte, 16)
+			if _, err := rand.Read(nonce); err != nil {
+				log.Fatal(err)
+			}
+			store := &replicas{root: m.cache, models: "/models", limit: m.cacheLimit, reserve: m.reserve}
+			node := &remote.Node{Resolve: store.resolve, Local: func(id string) string {
+				addrs, _ := local.Load().(map[string]string)
+				return addrs[id]
+			}}
+			go control.ReverseCoordinator(ctx, client, *gateway, strings.ToLower(*id)+"-coordinator", fmt.Sprintf("%x", nonce), token, node)
+		}
+
 		if *catalog != "" || *syncRuntime {
 			root, e := filepath.Abs(filepath.Join(m.cache, ".runtimes"))
 			if e != nil {
@@ -168,6 +187,13 @@ func main() {
 				}
 				if rt == nil || rt.RetryReady() && (!rt.Central() || len(slots) > 0 && slots[0].RuntimeTask == nil) {
 					m.apply(ctx, slots)
+					addrs := make(map[string]string)
+					for _, c := range m.children {
+						if c.cmd != nil {
+							addrs[c.ID] = c.rpc
+						}
+					}
+					local.Store(addrs)
 				}
 			}
 		}

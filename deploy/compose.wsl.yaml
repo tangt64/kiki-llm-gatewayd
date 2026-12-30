@@ -1,0 +1,11 @@
+# Use with compose.yaml and a CUDA-enabled agent image built from a trusted runtime.
+services:
+  agent:
+    devices:
+      - /dev/dxg
+    volumes:
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+    environment:
+      KIKI_COORDINATOR_OFFER: "1"
+      LD_LIBRARY_PATH: /opt/runtime:/usr/lib/wsl/lib:/usr/local/cuda/lib64
+    command: ["-cache-dir", "/data/cache", "-gpu-allow", "CUDA0"]

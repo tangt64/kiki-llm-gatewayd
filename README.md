@@ -20,6 +20,20 @@ Go 게이트웨이와 워커, 가용 메모리 기반 자동 분할 계획 및 �
 
 **현재는 장비 검증 단계다.** [로컬 추론 시험](docs/local-cpu.ko.md)에서 Qwen3-8B를 Ryzen 7 5800X로 실행했고, CPU와 RTX 3070에 반복 레이어를 35개와 1개로 나눠서도 응답을 확인했다. CPU 전용 RPC 워커 역시 같은 PC에서 시험했다. [두 PC의 GPU를 연결하는 실험](ARCHITECTURE.md)은 아직 진행하지 않았다.
 
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+
+워커 화면에 NVIDIA 드라이버와 llama.cpp의 가용 VRAM을 함께 표시한다. 모델 화면에서 배치 시점의 한도와 예약량을 확인할 수 있다. [RTX 3070과 Qwen3-8B 자동 배치 실측](PROGRESS.md)
+
+선택된 Agent는 GGUF가 없으면 가입 시 인증한 TLS 연결을 통해 Gateway에서 파일을 받는다. 모델 관리 화면에서 대기 노드를 선택해 실행 전에 파일을 복제할 수도 있다. 같은 노드의 워커에는 Agent가 관리하는 루프백 RPC로 직접 연결한다.
+
+사전 복제는 디스크에 파일만 준비한다. 모델을 실행하거나 RAM·VRAM을 예약하지 않는다. [사용 방법](BETA.md) · [Qwen3-8B 실측](PROGRESS.md)
+
+[RTX 3070 복구 비교](PROGRESS.md)에서 Qwen3-8B의 준비 시간과 첫 답변 완료 시간을 확인할 수 있다.
+
+## v0.20.0-beta.5 · 워커 노드 Coordinator (로컬 빌드)
+
+Compose 환경에서 가입한 Agent가 llama-server를 실행한다. Gateway는 배정된 레이어 합계가 가장 큰 실행 가능 노드를 선택하고 동률이면 호스트 ID 순으로 정한다. 모델 화면에 coordinator_host를 표시한다. 후보 노드의 /models에 같은 GGUF를 준비해야 하며 Agent가 실행 전 SHA-256을 검증한다.
+
 ## v0.20.0-beta.4 · 추론 코디네이터 분리
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)

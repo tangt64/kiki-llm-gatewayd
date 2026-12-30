@@ -142,6 +142,13 @@
 <section class="panel section"><header><h2>연결 및 복구 기록</h2><small><span id="event-source">게이트웨이</span></small></header><ol id="events" aria-live="polite"></ol></section></div></section>
 <section id="models" class="panel section"><header><div><h2>모델 실행 및 복구</h2><p>자동 레이어 배치와 장애 복구 상태</p></div></header><div id="model-status"></div>
 <form id="model-form" class="form-grid"><label>모델 ID<input name="id" required placeholder="my-model"></label><label>GGUF 파일명<input name="file" list="cached-files" required placeholder="model.gguf"><datalist id="cached-files"></datalist></label><label>문맥 길이<input name="context" type="number" min="1" value="4096" required></label><label>여유 메모리 (MiB)<input name="overhead" type="number" min="1" value="512" required></label><label>GPU 레이어 수 (0 실측 우선)<input name="gpuLayers" type="number" min="0" max="4096" value="0"></label><label>기본 복제본 수<input name="replicas" type="number" min="1" max="100" value="1" required></label><label>자동 증설 최대치 (0 고정)<input name="maxReplicas" type="number" min="0" max="100" value="0"></label><label class="check"><input name="cpu" type="checkbox" checked> CPU 사용 허용</label><button id="start-model">모델 실행</button></form>
+<h3>대기 노드 사전 복제</h3>
+<p>모델을 실행하지 않고 선택한 노드의 캐시에 GGUF를 검증해 저장합니다. 미사용 캐시 정리 시 삭제될 수 있습니다.</p>
+<form id="prefetch-form" class="form-grid">
+<label>GGUF 파일명<input name="file" list="cached-files" required placeholder="model.gguf"></label>
+<label>대상 노드<select name="host" id="prefetch-host" required></select></label>
+<button class="secondary" id="prefetch-submit">사전 복제</button>
+</form><p role="status" id="prefetch-result"></p>
 <h3>자원 배치</h3><div class="table-wrap"><table><thead><tr><th>그룹</th><th>워커 / 장치</th><th>레이어</th><th>예약 메모리</th><th>상태</th></tr></thead><tbody id="allocation-rows"></tbody></table></div></section>
 <section id="chat" class="panel section"><header><div><h2>모델 채팅</h2><p>실행 중인 관리 모델과 스트리밍 대화</p></div><button id="chat-clear" type="button" class="secondary">새 대화</button></header>
 <div id="chat-sessions" class="chat-sessions" hidden><label>저장된 대화<select id="chat-session"><option value="">새 대화</option></select></label><label>세션 제목<input id="chat-title" maxlength="80" placeholder="첫 메시지로 제목 생성"></label><div class="actions"><button id="chat-rename" type="button" class="secondary" disabled>이름 변경</button><button id="chat-delete" type="button" class="danger" disabled>대화 삭제</button><button id="chat-reload" type="button" class="secondary">목록 갱신</button></div></div>

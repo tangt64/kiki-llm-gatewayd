@@ -66,7 +66,7 @@ func (m *manager) inventory(n *control.Node) {
 		m.add("CPU", "")
 	}
 	for _, d := range n.GPUs {
-		if d.Description != "" && d.Description != "NVIDIA" {
+		if d.Description != "" && d.Description != "NVIDIA" && (d.VRAM == nil || d.VRAM.Source != "unavailable") {
 			m.add(d.Description, d.PhysicalID)
 		}
 	}

@@ -7,6 +7,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io"
+	"kiki-llm-gatewayd/internal/remote"
 	"net"
 	"net/http"
 	"os"
@@ -54,8 +55,14 @@ func Bridge(ctx context.Context, a, b io.ReadWriteCloser) {
 
 // Keep one idle HTTP/1.1 Upgrade request per worker. The gateway cannot choose a local target.
 func ReverseRPC(ctx context.Context, client *http.Client, origin, id, instance, secret, target string) {
+	reverse(ctx, client, origin, id, instance, secret, target, nil)
+}
+func ReverseCoordinator(ctx context.Context, client *http.Client, origin, id, instance, secret string, node *remote.Node) {
+	reverse(ctx, client, origin, id, instance, secret, "", node)
+}
+func reverse(ctx context.Context, client *http.Client, origin, id, instance, secret, target string, node *remote.Node) {
 	for ctx.Err() == nil {
-		if offer(ctx, client, origin, id, instance, secret, target) != nil {
+		if offer(ctx, client, origin, id, instance, secret, target, node) != nil {
 			select {
 			case <-ctx.Done():
 				return
@@ -64,7 +71,7 @@ func ReverseRPC(ctx context.Context, client *http.Client, origin, id, instance, 
 		}
 	}
 }
-func offer(ctx context.Context, client *http.Client, origin, id, instance, secret, target string) error {
+func offer(ctx context.Context, client *http.Client, origin, id, instance, secret, target string, node *remote.Node) error {
 	req, err := http.NewRequestWithContext(ctx, "POST", strings.TrimRight(origin, "/")+"/internal/rpc", nil)
 	if err != nil || req.URL.Scheme != "https" {
 		return fmt.Errorf("HTTPS required")
@@ -93,6 +100,15 @@ func offer(ctx context.Context, client *http.Client, origin, id, instance, secre
 	if _, err = io.ReadFull(c, start[:]); err != nil || start[0] != 1 {
 		c.Close()
 		return fmt.Errorf("idle tunnel closed")
+	}
+	if node != nil {
+		if _, err = c.Write([]byte{1}); err != nil {
+			c.Close()
+			return err
+		}
+		timer.Stop()
+		go node.Serve(ctx, c, instance)
+		return nil
 	}
 	local, err := net.DialTimeout("tcp", target, 3*time.Second)
 	if err != nil {

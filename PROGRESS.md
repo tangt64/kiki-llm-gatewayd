@@ -2,6 +2,54 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+
+### 2026-12-30 · RTX 3070 가용 VRAM과 자동 예약
+
+Rocky-9 WSL 루트리스 Podman에서 기존 컨테이너의 PATH에 WSL 드라이버 도구가 없었다. 호스트 측정 1,288MiB, 컨테이너에서 절대 경로로 조회한 값 1,312MiB, 기존 워커 보고 4,378MiB였다. 수정 후 [측정값 7건](docs/measurements/2026-12-30-rtx3070-vram.csv)에서 독립적으로 조회한 호스트와 워커 값의 절대 차이는 0~158MiB였다. 워커는 5초, Agent는 3초 주기로 측정하므로 동시 표본은 아니다.
+
+- 호스트 1,075MiB, 워커 드라이버 1,064MiB, 런타임 4,627MiB에서 GPU 36층 요청을 HTTP 503으로 거부했다. 잔여 예약은 RAM·VRAM 모두 0이었다.
+- 기존 beta.5 유휴 확인 후 잠시 중지했다. 시험 Agent RAM 상한 4,600MiB, GPU 여유 목표 384MiB, 장치당 오버헤드 512MiB, 문맥 1024, `gpu_layers=0`으로 Qwen3-8B Q4_K_M을 배치했다. CPU 단독을 피하려고 RAM 상한을 설정했다. 드라이버 2,661MiB와 런타임 7,098MiB에서 GPU 한도는 2,277MiB였다. CPU 26층에 3,658MiB, CUDA0 10층과 출력층에 2,209MiB를 예약했다.
+- llama.cpp b13728에서 적재 16.764초, 첫 요청 2.784초, 입력 22·출력 5토큰, HTTP 200과 `KIKI OK`를 확인했다. 적재 후 호스트 1,007MiB, 워커 1,008MiB, 런타임 4,045MiB였다. DELETE는 204, 양쪽 예약은 0이었다. 각 시나리오는 1회 시험했다.
+- 기존 beta.5를 CPU 30층·GPU 6층으로 복원해 동일 응답을 확인했다. WSL은 재시작하지 않았다. 새 빌드에는 stories15M을 실행해 Chrome에서 워커별 측정값과 GPU 한도 893MiB, 예약 194MiB를 확인했다. Go 전체 패키지 테스트·vet, 관련 race 검사와 JS 구문 검사를 통과했다.
+
+선택된 Agent는 GGUF가 없으면 가입 시 인증한 TLS 연결을 통해 Gateway에서 파일을 받는다. 모델 관리 화면에서 대기 노드를 선택해 실행 전에 파일을 복제할 수도 있다. 같은 노드의 워커에는 Agent가 관리하는 루프백 RPC로 직접 연결한다.
+
+### 2026-12-30 · RTX 3070 장애 복구 비교
+
+SIGKILL 명령부터 새 실행이 준비되고 첫 답변이 완료되기까지의 누적 시간(초)이다. 단축률은 답변 완료 기준이다. [실측 CSV](docs/measurements/2026-12-30-qwen3-8b-cuda-recovery.csv)
+
+| 중단 대상 | beta.5 준비 | beta.6 준비 | beta.5 답변 완료 | beta.6 답변 완료 | 단축률 |
+|---|---:|---:|---:|---:|---:|
+| CUDA 워커 | 39.161 | 16.857 | 41.947 | 19.897 | 52.6% |
+| llama-server | 31.640 | 8.028 | 35.010 | 10.758 | 69.3% |
+
+Rocky-9 WSL 한 대에서 두 버전을 별도 루트리스 Podman 환경으로 실행했다. Ryzen 7 5800X, RTX 3070 8GB, llama.cpp b13728-3aac6b710, Qwen3-8B Q4_K_M을 사용했다. CPU 30층, CUDA 6층과 출력층, 문맥 1024, 장치당 여유 메모리 512MiB로 맞췄다. 정상 응답 후 유휴 CUDA 워커를 중단했고, 복구 응답을 확인한 뒤 유휴 llama-server를 별도로 중단했다. 0.5초 간격으로 준비 상태와 복구 횟수 증가를 함께 확인했다. 이후 `Reply only KIKI OK /no_think`를 온도 0, 최대 12토큰으로 비스트리밍 요청을 보냈다. 네 건 모두 입력 22·출력 5토큰, HTTP 200과 `KIKI OK`를 반환했다.
+
+beta.5는 GGUF를 읽기 전용으로 마운트했다. 마운트를 누락한 첫 구성은 기동에 실패해 측정에서 제외했다. beta.6은 실행 전 5,027,783,488바이트를 33.079초에 사전 복제했다. 두 복구 모두 검증한 캐시를 재사용하고 루프백 RPC 두 개를 사용했으며 워밍업을 생략했다. 분할 인자 `30,7`의 GPU 몫에는 출력층이 포함된다. CUDA 워커 복구 도중 지정된 분할에 필요한 자원을 잠시 기다렸다.
+
+beta.6부터 각 조건을 1회씩 측정했다. 호스트 부하와 VRAM 여유는 달랐다. 워커가 보고한 여유 메모리와 호스트 nvidia-smi 관측값에도 차이가 있었다. CSV에는 장애 직전 nvidia-smi 값을 기록했다. 여러 변경을 함께 비교한 결과로 워밍업 생략만의 효과, 진행 중 요청의 무중단 처리, 물리 LAN 전환은 확인하지 않았다. 기존 beta.5는 중지할 때마다 유휴 상태를 확인했고, 동일 분할로 복원해 추론 응답을 검증했다. WSL은 재시작하지 않았다.
+
+### 2026-12-30 · Qwen3-8B 사전 복제 및 CPU 복구
+
+Rocky-9 WSL의 별도 Podman Gateway와 CPU Agent 한 대에서 Qwen3-8B Q4_K_M(5,027,783,488바이트), b13728, 문맥 1024로 측정했다. 실행 중인 모델 없이 사전 복제를 요청했다. 최초 요청은 61.462초, 동일 파일 재요청은 8.770초였다. 원본 해시 계산을 포함한 API 시간이다. Agent 내부 준비는 각각 52.491초와 0.150ms였다. 양쪽 sha256sum 결과는 `d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785`로 일치했다.
+
+CPU 36층으로 실행해 29.177초에 준비됐고, 첫 요청은 3.491초에 HTTP 200과 `KIKI OK`를 반환했다. 유휴 llama-server를 SIGKILL로 종료한 뒤 같은 Agent에서 준비까지 42초, 다음 답변 완료까지 총 62초였다. 복구 시 Agent 캐시 확인은 4.864ms, 복구 후 추론은 19.684초였다. 입력 22·출력 5토큰, 각 1회이며 복구 시간에는 상태 조회 대기가 포함된다. RAM 부족으로 일시적으로 재예약을 기다렸다. 이 CPU 시험 중에는 기존 GPU 서비스를 유지했다. 이 결과로 GPU 복구 단축이나 물리 노드 간 전환 성능을 판단할 수 없다.
+
+Go 전체 테스트, cmd 및 internal 하위 패키지 vet, 사전 복제·캐시·프로토콜 대상 race 검사, JS 구문 검사, 사전 복제 비인증 HTTP 401을 확인했다.
+
+### stories15M · CPU 장애 전환
+
+Rocky-9 WSL의 단일 물리 호스트에서 루트리스 Podman CPU Agent 2개, llama.cpp b9400, stories15M(98,357,920바이트)으로 검증했다. 두 Agent 모두 Gateway 모델 디렉터리를 마운트하지 않았다. pod-cpu 중지 후 backup으로 Coordinator가 이동해 2초 만에 게스트 HTTPS 답변을 받았다. backup의 llama-server 강제 종료 후 답변까지 3초였다. 각각 1회, 조회 대기 포함이다. backup 최초 복제는 640.7ms, 캐시 재사용 준비는 0.260ms였다. 이 두 수치에는 모델 적재와 생성 시간이 포함되지 않는다. 양쪽 볼륨을 각각 sha256sum으로 검사해 원본과 일치했다. Go 전체 테스트, vet, 대상 패키지 경쟁 조건 검사를 통과했다. 이 stories15M 시험의 범위는 동일 호스트 CPU 복구였다.
+
+## v0.20.0-beta.5 · 워커 노드 Coordinator (로컬 빌드)
+
+Compose 환경에서 가입한 Agent가 llama-server를 실행한다. Gateway는 배정된 레이어 합계가 가장 큰 실행 가능 노드를 선택하고 동률이면 호스트 ID 순으로 정한다. 모델 화면에 coordinator_host를 표시한다. 후보 노드의 /models에 같은 GGUF를 준비해야 하며 Agent가 실행 전 SHA-256을 검증한다.
+
+Rocky-9 WSL 루트리스 Podman, 단일 Ryzen 7 5800X 호스트에서 Qwen3-8B Q4_K_M, 문맥 1024, CUDA RPC 런타임 b13728(3aac6b710)을 사용했다. CPU 30층(4142 MiB 예약), RTX 3070 CUDA0 6층과 출력층(1725 MiB 예약), Coordinator pod-3070으로 실행했다. 입력 22·출력 5토큰, KIKI OK, HTTP 200, 3.228초, 생성 4.09토큰/초였다. GPU 워커는 3초 만에 재시작했다. SIGKILL 후 다음 HTTP 200 응답 완료까지 조회 간격 포함 CUDA 워커 69초, llama-server 263초였다. 각 1회 측정하며 후자의 추론 요청 자체는 87.94초 걸렸다. WSL 접속 시간 초과(0x8007274c)가 간헐적으로 발생했으며 WSL은 재시작하지 않았다. Go 테스트·vet·JS 구문 검사 통과. 별도 물리 호스트 및 LAN 처리량은 검증하지 않았다.
+
+beta.5 컨테이너 3개를 기존 볼륨으로 다시 만들자 모델이 복원됐고 게스트 /ask에서 HTTP 200과 KIKI OK 응답을 받았다. UI 번들에서 Coordinator 호스트 표시 코드도 확인했다.
+
 ## v0.20.0-beta.4 · 추론 코디네이터 분리
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)

@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"kiki-llm-gatewayd/internal/remote"
 	"log"
 	"net"
 	"net/http"
@@ -128,6 +129,12 @@ func serve(c net.Conn) {
 	}
 }
 func main() {
+	if addr := os.Getenv("KIKI_COORD_ADDR"); addr != "" {
+		if e := remote.Client(addr, os.Getenv("KIKI_COORD_SECRET"), os.Getenv("KIKI_COORD_SHA"), os.Args[1:]); e != nil {
+			log.Fatal(e)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "health" {
 		// Local liveness only. No request credentials or response data are used.
 		h := http.Client{Timeout: 3 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}

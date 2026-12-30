@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['cmd/**', 'internal/**', 'scripts/**', 'deploy/**', 'go.mod', '.github/workflows/beta.yml', 'LICENSE', 'BETA*.md']
+    paths: ['cmd/**', 'internal/**', 'scripts/**', 'deploy/**', 'go.mod', 'go.sum', '.github/workflows/beta.yml', 'LICENSE', 'BETA*.md']
 permissions:
   contents: read
 jobs:

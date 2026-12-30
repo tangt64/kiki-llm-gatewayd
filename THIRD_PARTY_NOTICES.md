@@ -11,3 +11,5 @@ The local launcher downloads the official [llama.cpp b9400 release](https://gith
 
 No model weights or llama.cpp executables are included in the native archives. Model licenses, GPU drivers and container base images have separate terms. Review those terms before redistribution.
 
+
+[HashiCorp yamux v0.1.2](https://github.com/hashicorp/yamux/tree/v0.1.2) is used unmodified under the [Mozilla Public License 2.0](https://github.com/hashicorp/yamux/blob/v0.1.2/LICENSE). Copyright (c) 2014 HashiCorp, Inc.

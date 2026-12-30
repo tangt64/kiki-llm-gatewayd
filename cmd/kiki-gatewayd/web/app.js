@@ -65,6 +65,8 @@ async function api(path, method = "GET", data) {
 }
 function disconnect(message = "") {
  clearJoin(); $("security-rows").replaceChildren();
+  $("prefetch-result").textContent = "";
+  $("prefetch-form").reset();
   resetHome();
   localUI = false;
   chatToken.closest("label").hidden = false;
@@ -258,6 +260,14 @@ function renderSecurity(data,nodes) {
   if(!body.children.length) empty(body,7,"가입 요청이나 연결된 노드가 없습니다.");
 }
 function renderInventory(nodes, workers) {
+  const hosts = $("prefetch-host"), previous = hosts.value;
+  const ids = nodes.map(n => n.host_id);
+  if (JSON.stringify(ids) !== hosts.dataset.ids) {
+    hosts.dataset.ids = JSON.stringify(ids);
+    hosts.replaceChildren(new Option("노드 선택", ""), ...ids.map(id => new Option(id, id)));
+    if (ids.includes(previous)) hosts.value = previous;
+  }
+  $("prefetch-submit").disabled = !config.models || !ids.length || pending.has("prefetch");
   const body = $("node-rows");
   const managed = $("managed-rows");
   managed.replaceChildren();
@@ -272,6 +282,8 @@ function renderInventory(nodes, workers) {
     const gpu = node("div");
     for (const d of list(n.gpus)) {
       gpu.append(node("div", d.name), meter(mib(d.free_mib) + " / " + mib(d.total_mib), d.free_mib, d.total_mib));
+      const reading = gpuReading(d);
+      if (reading) gpu.append(reading);
     }
     if (!gpu.childElementCount) gpu.append(badge(n.gpu_probe === "unavailable" ? "측정 불가" : "감지된 GPU 없음", "warn"));
     const ids = workers.filter(w => w.host_id?.toLowerCase() === n.host_id.toLowerCase()).map(w => w.id);
@@ -317,6 +329,15 @@ function renderInventory(nodes, workers) {
   }
   $("managed-table").hidden = !managed.childElementCount;
 }
+function gpuReading(device) {
+  const v = device.vram;
+  if (!v) return null;
+  if (v.source === "unavailable") return node("small", "호스트 측정 실패 · 신규 예약 보류", "warn");
+  if (v.source === "llama.cpp") return node("small", "llama.cpp 단독 측정");
+  const detail = ["호스트 " + mib(v.host_mib)];
+  if (v.backend_mib >= 0) detail.push("런타임 " + mib(v.backend_mib));
+  return node("small", detail.join(" · "));
+}
 function renderWorkers(workers, groups) {
   const body = $("worker-rows"); body.replaceChildren();
   $("plots").replaceChildren();
@@ -335,6 +356,8 @@ function renderWorkers(workers, groups) {
       const age = Date.now() - Date.parse(worker.measured);
       const identity = node("div", worker.id); identity.append(node("small", " · " + (worker.host_id || worker.rpc) + (worker.direct_only ? " · 전체 모델 전용" : "")));
       const description = node("div", isCPU ? "CPU" : "GPU · " + device.name); description.append(node("small", device.description ? " · " + device.description : ""));
+      const reading = active && !isCPU && gpuReading(device);
+      if (reading) description.append(node("br"), reading);
       row(body, [identity, description, active ? meter(mib(device.free_mib) + " / " + mib(device.total_mib), device.free_mib, device.total_mib) : "—",
         active ? mib(reserved) : "—", !active ? badge("연결 끊김", "bad") : age > 30000 ? badge("측정 지연", "warn") : badge("온라인", "good")]);
     }
@@ -354,6 +377,10 @@ function renderModels(models, groups) {
   for (const model of models) {
     const req = model.group.request, card = node("div", null, "model-card"), detail = node("div");
     detail.append(node("strong", req.model + " · " + req.id), node("p", "문맥 " + model.context + " · 복구 성공 " + model.recoveries + "회 · 복구 시도 " + model.recovery_attempts + "회"));
+    if (model.group.coordinator_host) detail.append(node("p", "Coordinator · " + model.group.coordinator_host));
+    if (model.state === "ready") for (const v of list(model.group.vram)) {
+      detail.append(node("p", v.worker_id + " · 배치 시 VRAM 한도 " + mib(v.budget_mib) + " · 예약 " + mib(v.reserved_mib)));
+    }
     if (model.restored) detail.append(node("p", "게이트웨이 재시작 자동 복원"));
     if (model.last_error) detail.append(node("p", model.last_error));
     card.append(detail, stateBadge(model.state), action("종료", () => {
@@ -434,6 +461,22 @@ async function perform(key, request, success) {
     }
   }
 }
+$("prefetch-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const f = event.currentTarget.elements, current = session, result = $("prefetch-result");
+  const data = {host:f.host.value, file:f.file.value};
+  perform("prefetch", async () => {
+    $("prefetch-submit").disabled = true;
+    result.textContent = data.host + " · " + data.file + " 검증 및 복제 중…";
+    try {
+      const r = await api("/internal/models/prefetch", "POST", data);
+      if (current === session) result.textContent = [r.host, r.file, bytes(r.size_bytes), r.cached ? "기존 파일 검증 완료" : "복제 및 검증 완료", (r.elapsed_ms / 1000).toFixed(2) + "초", "SHA-256 " + r.sha256.slice(0,12) + "…"].join(" · ");
+    } catch (error) {
+      if (current === session) result.textContent = "사전 복제 실패 · " + error.message;
+      throw error;
+    }
+  }, "대기 노드의 모델 파일을 확인했습니다.");
+});
 $("model-form").addEventListener("submit", event => {
   event.preventDefault(); const f = event.currentTarget.elements;
   const data = {id:f.id.value, file:f.file.value, context:Number(f.context.value), overhead_mib:Number(f.overhead.value), allow_cpu:f.cpu.checked, gpu_layers:Number(f.gpuLayers.value), replicas:Number(f.replicas.value),max_replicas:Number(f.maxReplicas.value)};

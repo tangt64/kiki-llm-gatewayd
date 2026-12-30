@@ -4,6 +4,22 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+
+Fixed inflated free VRAM when WSL containers could not locate the driver utility. A gateway now reserves each GPU UUID at most once. The [Qwen3-8B test](PROGRESS.en.md) placed 26 layers on CPU and 10 plus output on GPU, then released both reservations.
+
+The selected agent fetches missing GGUF files from the gateway over the enrolled TLS session. Operators can also prefetch the file to a specific standby from the Models page. Co-located workers use their agent-managed loopback RPC endpoints.
+
+Added targeted standby prefetch to the admin API and Web UI. A recovered remote GPU server skips the initial warmup. In the [RTX 3070 trials](PROGRESS.en.md), the first complete reply took 19.897 s after CUDA worker loss and 10.758 s after llama-server loss (one trial each).
+
+Rocky-9 WSL, one physical host, two rootless Podman CPU agents, llama.cpp b9400, stories15M (98,357,920 bytes). Neither agent mounted the gateway model directory. Stopping pod-cpu moved the coordinator to backup and yielded a completed guest HTTPS response in 2 s. Killing llama-server on backup yielded a completed response in 3 s. Single runs with polling. Cold copy on backup took 640.7 ms. Warm cache preparation took 0.260 ms, excluding server load and generation. Independent sha256sum matched the source on both volumes. Go tests, vet and targeted race tests passed. Not a GPU performance comparison or a physical LAN test.
+
+## v0.20.0-beta.5 · Worker-hosted coordinator (local build)
+
+Compose places llama-server on an enrolled agent. The gateway selects the eligible allocated host with the largest combined layer count, breaking ties by host ID. The Models view shows coordinator_host. Each eligible node needs the same GGUF in /models. The agent verifies SHA-256 before launching.
+
+Rocky-9 WSL rootless Podman, one physical Ryzen 7 5800X host. Qwen3-8B Q4_K_M, 1024 context, CUDA RPC runtime b13728 (3aac6b710). CPU 30 layers (4142 MiB reserved), RTX 3070 CUDA0 six layers plus output (1725 MiB reserved). Coordinator pod-3070. 22 input / 5 output tokens, KIKI OK, HTTP 200 in 3.228 s, 4.09 generated tokens/s. The GPU worker restarted in 3 s. After SIGKILL, time through the next completed HTTP 200 including polling was 69 s for the CUDA worker and 263 s for llama-server, one trial each. The latter request itself took 87.94 s. WSL commands intermittently timed out (0x8007274c). WSL was not restarted. Go tests, vet and JS syntax checks passed. No separate physical host or LAN throughput test.
+
 ## v0.20.0-beta.4 · Coordinator split
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)

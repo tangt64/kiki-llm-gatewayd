@@ -15,5 +15,13 @@ cp LICENSE THIRD_PARTY_NOTICES.md "$ctx/"
 cp "${GO_LICENSE:-$(go env GOROOT)/LICENSE}" "$ctx/LICENSE-Go.txt"
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$ctx/" ./cmd/kiki-{gatewayd,coordinator,agent,worker,demo}
 for component in gateway coordinator agent demo; do
- "$engine" build --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.4}" -f "deploy/Containerfile.$component" "$ctx"
+ extra=()
+ if [[ "$component" == agent && -n ${CUDA_RUNTIME_DIR:-} ]]; then
+   test -x "$CUDA_RUNTIME_DIR/llama-server"
+   test -x "$CUDA_RUNTIME_DIR/rpc-server"
+   mv "$ctx/runtime" "$ctx/cpu-runtime"
+   cp -a "$CUDA_RUNTIME_DIR" "$ctx/runtime"
+   extra=(--build-arg "AGENT_BASE=${CUDA_BASE:?provide a compatible CUDA runtime image}")
+ fi
+ "$engine" build "${extra[@]}" --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.6}" -f "deploy/Containerfile.$component" "$ctx"
 done

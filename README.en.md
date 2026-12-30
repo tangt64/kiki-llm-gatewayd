@@ -22,6 +22,20 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+
+Workers show both NVIDIA driver and llama.cpp free VRAM. Models show the GPU budget and reservation at placement. [RTX 3070 and Qwen3-8B automatic placement](PROGRESS.en.md)
+
+The selected agent fetches missing GGUF files from the gateway over the enrolled TLS session. Operators can also prefetch the file to a specific standby from the Models page. Co-located workers use their agent-managed loopback RPC endpoints.
+
+Prefetch stages the file on disk without starting inference or reserving RAM or VRAM. [Usage](BETA.en.md) · [Qwen3-8B measurements](PROGRESS.en.md)
+
+See the [RTX 3070 recovery comparison](PROGRESS.en.md) for readiness and complete response times on Qwen3-8B.
+
+## v0.20.0-beta.5 · Worker-hosted coordinator (local build)
+
+Compose places llama-server on an enrolled agent. The gateway selects the eligible allocated host with the largest combined layer count, breaking ties by host ID. The Models view shows coordinator_host. Each eligible node needs the same GGUF in /models. The agent verifies SHA-256 before launching.
+
 ## v0.20.0-beta.4 · Coordinator split
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)

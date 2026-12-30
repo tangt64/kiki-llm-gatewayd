@@ -1,0 +1,5 @@
+version,killed_process,fault_time_KST,gpu_free_mib_before,gpu_util_percent_before,ready_s,reply_complete_s,request_s,http,input_tokens,output_tokens,reply
+v0.20.0-beta.5,kiki-worker CUDA0,16:33:31,3073,9,39.161,41.947,2.783,200,22,5,KIKI OK
+v0.20.0-beta.5,llama-server,16:34:13,3072,9,31.640,35.010,3.367,200,22,5,KIKI OK
+v0.20.0-beta.6,kiki-worker CUDA0,16:30:11,2986,9,16.857,19.897,3.037,200,22,5,KIKI OK
+v0.20.0-beta.6,llama-server,16:30:32,3020,9,8.028,10.758,2.726,200,22,5,KIKI OK

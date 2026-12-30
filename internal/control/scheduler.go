@@ -40,7 +40,17 @@ type Allocation struct {
 	ReservedMiB int64  `json:"reserved_mib"`
 }
 
+type VRAMBudget struct {
+	WorkerID    string `json:"worker_id"`
+	HostMiB     int64  `json:"host_mib"`
+	BackendMiB  int64  `json:"backend_mib"`
+	BudgetMiB   int64  `json:"budget_mib"`
+	ReservedMiB int64  `json:"reserved_mib"`
+}
+
 type Group struct {
+	VRAM        []VRAMBudget `json:"vram,omitempty"`
+	Coordinator string       `json:"coordinator_host,omitempty"`
 	Network     *NetworkPlan `json:"network,omitempty"`
 	Physical    []string     `json:"physical,omitempty"`
 	Decision    *Decision    `json:"decision,omitempty"`
@@ -72,6 +82,7 @@ func (r *Registry) expireLocked() {
 
 func copyGroup(g *Group) Group {
 	out := *g
+	out.VRAM = append([]VRAMBudget(nil), g.VRAM...)
 	out.Physical = append([]string(nil), g.Physical...)
 	out.Allocations = append([]Allocation(nil), g.Allocations...)
 	out.Args = append([]string(nil), g.Args...)
@@ -177,13 +188,22 @@ func (r *Registry) reserveTarget(req Request, profile *BenchReport, guard scaleG
 	}
 }
 
+// Driver UUIDs identify the same physical GPU even when multiple agents
+// on a host advertise it using different logical host names.
+func reservationKey(key string) string {
+	if i := strings.LastIndex(key, "/gpu/gpu-"); i >= 0 {
+		return key[i:]
+	}
+	return key
+}
+
 func (r *Registry) planLocked(req Request, profile *BenchReport, excluded map[string]bool) (Group, error) {
 	busyID, busyRPC, busyDevice := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	cpuReserved := map[string]int64{}
 	for _, g := range r.groups {
 		for i, key := range g.Physical {
 			if i < len(g.Allocations) && g.Allocations[i].Device != "CPU" {
-				busyDevice[key] = true
+				busyDevice[reservationKey(key)] = true
 			}
 		}
 		for _, a := range g.Allocations {
@@ -197,12 +217,20 @@ func (r *Registry) planLocked(req Request, profile *BenchReport, excluded map[st
 		}
 	}
 	cpuFree := map[string]int64{}
+	gpuFree := map[string]int64{}
 	for _, w := range r.workers {
 		if len(w.Devices) != 1 || time.Since(w.Measured) > TelemetryTTL {
 			continue
 		}
 		d := w.Devices[0]
-		if !strings.EqualFold(d.Name, "CPU") || d.FreeMiB < 0 || d.FreeMiB > d.TotalMiB {
+		if !strings.EqualFold(d.Name, "CPU") {
+			key := reservationKey(physicalKey(w))
+			if prev, ok := gpuFree[key]; !ok || d.FreeMiB < prev {
+				gpuFree[key] = d.FreeMiB
+			}
+			continue
+		}
+		if d.FreeMiB < 0 || d.FreeMiB > d.TotalMiB {
 			continue
 		}
 		host := w.HostID
@@ -239,14 +267,15 @@ func (r *Registry) planLocked(req Request, profile *BenchReport, excluded map[st
 		if host == "" {
 			host = w.ID
 		}
-		if busyDevice[host+"\x00"+d.Name] || (!strings.EqualFold(d.Name, "CPU") && busyDevice[physicalKey(w)]) {
+		if busyDevice[host+"\x00"+d.Name] || (!strings.EqualFold(d.Name, "CPU") && busyDevice[reservationKey(physicalKey(w))]) {
 			continue
 		}
 		if d.FreeMiB < 0 || d.FreeMiB > d.TotalMiB || (!req.AllowCPU && strings.EqualFold(d.Name, "CPU")) {
 			continue
 		}
 		var headroom int64
-		if profile != nil && !strings.EqualFold(d.Name, "CPU") {
+		if !strings.EqualFold(d.Name, "CPU") {
+			d.FreeMiB = min(d.FreeMiB, gpuFree[reservationKey(physicalKey(w))])
 			headroom = r.headroom
 		}
 		free, device := r.nodeCapacityLocked(w, d.FreeMiB, headroom), d.Name
@@ -277,7 +306,7 @@ func (r *Registry) planLocked(req Request, profile *BenchReport, excluded map[st
 	// Deduplicate aliases for one RPC endpoint.
 	unique := candidates[:0]
 	for _, c := range candidates {
-		key := physicalKey(r.workers[c.id])
+		key := reservationKey(physicalKey(r.workers[c.id]))
 		// Only explicitly budgeted CPU processes may split a single model on one host.
 		if c.device == "CPU" && r.workers[c.id].CPUQuotaMiB > 0 {
 			key += "\x00" + c.id
@@ -285,7 +314,7 @@ func (r *Registry) planLocked(req Request, profile *BenchReport, excluded map[st
 		if !busyRPC[c.rpc] && !busyDevice[key] {
 			unique = append(unique, c)
 			busyRPC[c.rpc] = true
-			busyDevice[key] = true
+			busyDevice[reservationKey(key)] = true
 		}
 	}
 	candidates = unique
@@ -392,7 +421,11 @@ func (r *Registry) planLocked(req Request, profile *BenchReport, excluded map[st
 						}
 					}
 				}
-				if fits && (best == nil || len(plan) < len(best)) {
+				// Among equally small placements prefer a verified GPU for the
+				// output when it can also hold at least one repeating layer.
+				verified := r.workers[c.id].Devices[0].VRAM
+				preferGPU := len(plan) == len(best) && len(best) > 0 && best[len(best)-1].Device == "CPU" && c.device != "CPU" && lastLayers > 0 && verified != nil && verified.Source == "nvidia-smi"
+				if fits && (best == nil || len(plan) < len(best) || preferGPU) {
 					best = plan
 				}
 			}
@@ -414,7 +447,16 @@ func (r *Registry) planLocked(req Request, profile *BenchReport, excluded map[st
 	}
 	g := &Group{Request: req, State: "reserved", Allocations: best, Args: []string{"--rpc", strings.Join(rpc, ","), "--device", strings.Join(devices, ","), "--split-mode", "layer", "--tensor-split", strings.Join(split, ","), "--gpu-layers", "all", "--fit", "off"}}
 	for _, a := range best {
-		g.Physical = append(g.Physical, physicalKey(r.workers[a.WorkerID]))
+		w := r.workers[a.WorkerID]
+		g.Physical = append(g.Physical, physicalKey(w))
+		if v := w.Devices[0].VRAM; v != nil && a.Device != "CPU" {
+			for _, c := range candidates {
+				if c.id == a.WorkerID {
+					g.VRAM = append(g.VRAM, VRAMBudget{a.WorkerID, v.HostMiB, v.BackendMiB, c.free, a.ReservedMiB})
+					break
+				}
+			}
+		}
 	}
 	g.Network = network
 	g.Decision = decision

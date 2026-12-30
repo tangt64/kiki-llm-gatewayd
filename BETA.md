@@ -1,7 +1,48 @@
-# KIKI LLM Gateway v0.20.0-beta.4
+# KIKI LLM Gateway v0.20.0-beta.6
 한국어 · [English](BETA.en.md)
 
 **로컬 평가용 후보판**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
+
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+
+공식 Linux amd64 이미지는 CPU 빌드다. Compose는 Gateway, Agent, Demo를 시작한다. 기본 Coordinator는 Agent에서 실행된다. 전용 Coordinator 컨테이너를 쓰려면 시작 전에 sidecar 프로필을 활성화하고 Gateway의 KIKI_REMOTE_COORDINATOR를 0으로 설정한다. 신뢰하는 Agent만 연결하고 인증 정보, 모델, IPC 볼륨은 공개하지 않는다.
+
+beta.6 소스 루트에서 릴리즈에 첨부한 images.txt를 받아 Cosign으로 검증한다. 새 전용 디렉터리와 검증한 stories15M GGUF를 준비하고 이미지 다운로드와 Compose에 같은 로컬 저장소를 사용한다.
+
+```bash
+set -euo pipefail
+export PREFIX=ghcr.io/tangt64 TAG=v0.20.0-beta.6
+opts=(--certificate-identity "https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/$TAG" --certificate-oidc-issuer https://token.actions.githubusercontent.com)
+for role in gateway coordinator agent demo; do
+  image="$PREFIX/kiki-$role"
+  ref=$(grep -E "^ghcr[.]io/tangt64/kiki-$role@sha256:[a-f0-9]{64}$" images.txt)
+  cosign verify "${opts[@]}" "$ref"
+  cosign verify-attestation "${opts[@]}" --type spdxjson "$ref"
+  podman pull "$ref"
+  podman tag "$ref" "$image:$TAG"
+done
+work=$(mktemp -d ~/kikiXXXXXX)
+cp deploy/{compose.yaml,bootstrap.sh} "$work/"
+mkdir "$work/models"
+install -m 644 /path/to/stories15M.gguf "$work/models/demo.gguf"
+(cd "$work" && bash bootstrap.sh)
+```
+
+CUDA Agent는 WSL에서 `/dev/dxg`와 `/usr/lib/wsl` 읽기 전용 마운트가 필요하다. [Compose 설정](deploy/compose.wsl.yaml)을 참고한다. Gateway와 Agent, 포함된 워커를 함께 업데이트한다. 워커 현황에서 호스트와 런타임의 가용 MiB를 비교하고 모델 관리에서 배치 당시 한도와 예약량을 확인한다. 호스트 조회 실패 시 컨테이너에서 `/usr/lib/wsl/lib/nvidia-smi --query-gpu=uuid,name,memory.total,memory.free --format=csv`가 동작하는지 확인한다.
+
+선택된 Agent는 GGUF가 없으면 가입 시 인증한 TLS 연결을 통해 Gateway에서 파일을 받는다. 모델 관리 화면에서 대기 노드를 선택해 실행 전에 파일을 복제할 수도 있다. 같은 노드의 워커에는 Agent가 관리하는 루프백 RPC로 직접 연결한다.
+
+**모델 관리 → 대기 노드 사전 복제**에서 Gateway에 있는 GGUF 파일명과 신뢰하는 노드를 선택한다. 관리 인증이 필요한 `POST /internal/models/prefetch`에 `{"file":"qwen.gguf","host":"standby-cpu"}`를 보내도 된다. `cached:true`는 대상에 검증된 파일이 있어 전송을 생략했다는 의미다. Gateway에서 원본을 다시 해시하는 시간은 포함된다. 전송 중에는 다른 사전 복제 요청에 409를 반환한다. 대상 Agent도 같은 빌드로 업데이트한다. 복제 후 미사용 파일은 캐시 정리 대상이며 배치 시 없으면 다시 받는다.
+
+현재 소스에서 bash deploy/images.sh로 Gateway와 Agent를 함께 빌드한다. 초기화 시 PREFIX=localhost를 사용한다. models/demo.gguf는 Gateway에만 준비한다. Agent마다 별도의 가입 정보와 캐시 볼륨이 필요하다. 모델 크기를 고려해 캐시 한도와 디스크 여유를 설정한다. 모델 카드에서 Coordinator 호스트, 노드 캐시에서 해시를 확인한다. /models의 신뢰할 수 있는 읽기 전용 파일도 계속 사용할 수 있다. 모델 가중치를 전달해도 되는 신뢰하는 Agent에만 허용한다.
+
+[RTX 3070 시험](PROGRESS.md)에는 GPU 패스스루와 CUDA 런타임이 포함된 Agent를 사용했다. 시험 전 워커와 호스트 양쪽에서 가용 VRAM을 확인한다.
+
+## v0.20.0-beta.5 · 워커 노드 Coordinator (로컬 빌드)
+
+Compose 환경에서 가입한 Agent가 llama-server를 실행한다. Gateway는 배정된 레이어 합계가 가장 큰 실행 가능 노드를 선택하고 동률이면 호스트 ID 순으로 정한다. 모델 화면에 coordinator_host를 표시한다. 후보 노드의 /models에 같은 GGUF를 준비해야 하며 Agent가 실행 전 SHA-256을 검증한다.
+
+PREFIX=localhost로 로컬 빌드한다. 기본 압축 파일은 CPU 전용이다. WSL CUDA는 호환 llama-server, rpc-server 및 라이브러리를 담은 신뢰 가능한 디렉터리를 CUDA_RUNTIME_DIR에, 호환 CUDA 이미지를 CUDA_BASE에 지정하고 bash deploy/images.sh를 실행한다. compose.yaml에 compose.wsl.yaml을 병합해 /dev/dxg와 CUDA0을 활성화한다. 별도 비공개 스택으로 시작하고 sidecar 프로필은 비활성화한다. 아래 공개 beta.4 절차는 이전 구조용이다.
 
 ## v0.20.0-beta.4 · 추론 코디네이터 분리
 

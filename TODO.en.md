@@ -2,6 +2,19 @@
 
 [한국어](TODO.md) · **English**
 
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+
+- [x] On-demand TLS replication, verified cache reuse and recovery on two CPU containers.
+- [x] Prefetch Qwen3-8B on demand, verify cache reuse and test CPU coordinator recovery.
+- [x] Compare beta.5 and beta.6 readiness and first complete response with the same RTX 3070, model, split and request.
+- [x] Reconcile WSL driver memory, prevent duplicate UUID reservations and verify automatic RTX 3070 placement, rejection, release and UI.
+- [ ] Validate UUID mapping on identical physical cards, repeat under controlled load and test physical LAN failover.
+
+## v0.20.0-beta.5 · Worker-hosted coordinator (local build)
+
+- [x] Automatic placement and Qwen3-8B split recovery on local Podman.
+- [ ] Multi-host failover, cache replication, sustained throughput and recovery latency.
+
 ## v0.20.0-beta.4 · Coordinator split
 
 - [x] GHCR × 4 · Cosign · SPDX · Podman · GitHub · Gitea

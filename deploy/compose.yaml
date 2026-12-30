@@ -8,8 +8,9 @@ x-common: &common
 services:
   gateway:
     <<: *common
-    image: ${PREFIX:-ghcr.io/tangt64}/kiki-gateway:${TAG:-v0.20.0-beta.4}
+    image: ${PREFIX:-ghcr.io/tangt64}/kiki-gateway:${TAG:-v0.20.0-beta.6}
     env_file: ./gateway.env
+    environment: {KIKI_REMOTE_COORDINATOR: "1"}
     ports: ["127.0.0.1:28443:28443"]
     volumes:
       - gateway-data:/data
@@ -22,8 +23,9 @@ services:
       timeout: 5s
       retries: 3
   coordinator:
+    profiles: [sidecar]
     <<: *common
-    image: ${PREFIX:-ghcr.io/tangt64}/kiki-coordinator:${TAG:-v0.20.0-beta.4}
+    image: ${PREFIX:-ghcr.io/tangt64}/kiki-coordinator:${TAG:-v0.20.0-beta.6}
     network_mode: none
     volumes:
       - ipc:/run/kiki
@@ -32,13 +34,14 @@ services:
     depends_on: [gateway]
   agent:
     <<: *common
-    image: ${PREFIX:-ghcr.io/tangt64}/kiki-agent:${TAG:-v0.20.0-beta.4}
+    image: ${PREFIX:-ghcr.io/tangt64}/kiki-agent:${TAG:-v0.20.0-beta.6}
     env_file: ./agent.env
+    environment: {KIKI_COORDINATOR_OFFER: "1"}
     volumes: ["agent-data:/data"]
     depends_on: [gateway]
   demo:
     <<: *common
-    image: ${PREFIX:-ghcr.io/tangt64}/kiki-demo:${TAG:-v0.20.0-beta.4}
+    image: ${PREFIX:-ghcr.io/tangt64}/kiki-demo:${TAG:-v0.20.0-beta.6}
     env_file: ./demo.env
     ports: ["127.0.0.1:29443:29443"]
     volumes: ["./certs:/certs:ro,Z"]

@@ -38,6 +38,7 @@ type fleetModel struct {
 // ModelFleet owns one independent runtime per model ID and shares the
 // registry, cache and model directory across those runtimes.
 type ModelFleet struct {
+	prefetchMu                         sync.Mutex
 	idleProbe                          context.CancelFunc
 	scale                              scaleLog
 	profiles                           profileStore

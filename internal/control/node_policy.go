@@ -33,6 +33,18 @@ type ManagedWorker struct {
 func policyKey(host string, s ManagedWorker) string {
 	return strings.ToLower(host) + "\x00" + s.ID + "\x00" + s.PhysicalID
 }
+
+// Upgrading a node that previously lacked nvidia-smi must not lift a
+// stop, exclusion or memory limit when the worker first reports a UUID.
+func (r *Registry) workerPolicy(host string, s ManagedWorker) (WorkerPolicy, bool) {
+	p, ok := r.policies[policyKey(host, s)]
+	if !ok && s.PhysicalID != "" {
+		s.PhysicalID = ""
+		p, ok = r.policies[policyKey(host, s)]
+	}
+	return p, ok
+}
+
 func (r *Registry) nodeViewLocked(n Node) Node {
 	n.Managed = append([]ManagedWorker(nil), n.Managed...)
 	n.RAMReserved, n.VRAMReserved = 0, 0
@@ -51,7 +63,7 @@ func (r *Registry) nodeViewLocked(n Node) Node {
 		}
 	}
 	for i, s := range n.Managed {
-		if p, ok := r.policies[policyKey(n.HostID, s)]; ok {
+		if p, ok := r.workerPolicy(n.HostID, s); ok {
 			s.WorkerPolicy = p
 		}
 		s.Reserved = used[s.ID]
@@ -153,12 +165,15 @@ func (r *Registry) nodeCapacityLocked(w Worker, free, headroom int64) int64 {
 	matched := false
 	var limit int64
 	for _, s := range n.Managed {
-		if p, ok := r.policies[policyKey(n.HostID, s)]; ok {
+		if p, ok := r.workerPolicy(n.HostID, s); ok {
 			s.WorkerPolicy = p
 		}
 		if s.ID == w.ID {
 			matched = true
 			limit = s.Limit
+			if s.PhysicalID != "" && d.PhysicalID != "" && !strings.EqualFold(s.PhysicalID, d.PhysicalID) {
+				return 0
+			}
 			if s.Device != d.Name || s.Stopped || s.Excluded || s.Locked || !s.Running {
 				return 0
 			}
@@ -174,10 +189,24 @@ func (r *Registry) nodeCapacityLocked(w Worker, free, headroom int64) int64 {
 		}
 		return free
 	}
+	seen := false
 	for _, gpu := range n.GPUs {
-		if (gpu.PhysicalID != "" && strings.EqualFold(gpu.PhysicalID, d.PhysicalID)) || gpu.Description == d.Name {
-			free = min(free, gpu.FreeMiB)
+		if gpu.PhysicalID != "" && d.PhysicalID != "" {
+			if !strings.EqualFold(gpu.PhysicalID, d.PhysicalID) {
+				if gpu.Description == d.Name {
+					return 0
+				}
+				continue
+			}
+		} else if gpu.Description != d.Name {
+			continue
 		}
+		seen = true
+		free = min(free, gpu.measuredFree())
+	}
+	// A failed inventory cannot elevate an old WSL/CUDA budget.
+	if w.Managed && d.VRAM != nil && d.VRAM.Source == "nvidia-smi" && !seen {
+		return 0
 	}
 	free = max(int64(0), free-headroom)
 	if n.VRAMLimit > 0 {

@@ -2,6 +2,54 @@
 
 [한국어](PROGRESS.md) · **English**
 
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+
+### 2026-12-30 · RTX 3070 VRAM and automatic reservations
+
+In rootless Podman on Rocky-9 WSL, the old container lacked the WSL driver tool on PATH. The host reported 1,288 MiB, the absolute path inside the container reported 1,312 MiB and the old worker reported 4,378 MiB. After the fix, absolute host-to-worker differences ranged from 0 to 158 MiB across [seven samples](docs/measurements/2026-12-30-rtx3070-vram.csv). The worker samples every 5 s and the agent every 3 s. The independent readings are asynchronous.
+
+- With 1,075 MiB on the host, 1,064 MiB from the worker driver probe and 4,627 MiB from the runtime, a 36-layer GPU request returned HTTP 503. Both RAM and VRAM reservations remained zero.
+- After verifying idleness, we paused beta.5. Qwen3-8B Q4_K_M ran with a 4,600 MiB agent RAM ceiling to prevent CPU-only placement, 384 MiB GPU headroom, 512 MiB overhead per device, context 1024 and `gpu_layers=0`. Driver and runtime readings of 2,661 and 7,098 MiB yielded a 2,277 MiB GPU budget. The scheduler reserved 3,658 MiB for 26 CPU layers and 2,209 MiB for 10 CUDA0 layers plus output.
+- llama.cpp b13728 loaded in 16.764 s. The first request took 2.784 s for 22 input and 5 output tokens, returning HTTP 200 and `KIKI OK`. After loading, host, worker and runtime readings were 1,007, 1,008 and 4,045 MiB. DELETE returned 204 with zero remaining reservations. One run per scenario.
+- We restored beta.5 with 30 CPU and 6 GPU layers and verified the same answer. WSL stayed running. Chrome showed the worker readings and a GPU budget of 893 MiB with 194 MiB reserved for stories15M on the new build. Go package tests, vet, targeted race checks and JS syntax checks passed.
+
+The selected agent fetches missing GGUF files from the gateway over the enrolled TLS session. Operators can also prefetch the file to a specific standby from the Models page. Co-located workers use their agent-managed loopback RPC endpoints.
+
+### 2026-12-30 · RTX 3070 recovery comparison
+
+Seconds from issuing SIGKILL to a new ready generation and to its first complete reply. Percentages compare complete reply times. [Measurements](docs/measurements/2026-12-30-qwen3-8b-cuda-recovery.csv)
+
+| Failure | beta.5 ready | beta.6 ready | beta.5 reply | beta.6 reply | Reduction |
+|---|---:|---:|---:|---:|---:|
+| CUDA worker | 39.161 | 16.857 | 41.947 | 19.897 | 52.6% |
+| llama-server | 31.640 | 8.028 | 35.010 | 10.758 | 69.3% |
+
+The two isolated rootless Podman deployments used one Rocky-9 WSL host, Ryzen 7 5800X, RTX 3070 8 GB, llama.cpp b13728-3aac6b710 and Qwen3-8B Q4_K_M. Each run used 30 CPU layers, 6 CUDA layers plus output, context 1024 and 512 MiB overhead per device. After a successful request, we killed the idle CUDA worker and then the recovered idle llama-server in separate trials. Polling every 0.5 s required both ready status and an increased recovery count. The next non-streaming request used `Reply only KIKI OK /no_think`, temperature 0 and a 12-token cap. All four returned HTTP 200 and `KIKI OK` (22 input, 5 output tokens).
+
+beta.5 mounted the GGUF read-only. A setup attempt without this mount failed before readiness and was excluded. beta.6 prefetched 5,027,783,488 bytes in 33.079 s before launch. Both recoveries reused the verified cache, used two loopback RPC endpoints and skipped warmup. The output layer accounts for the seventh CUDA share in `30,7`. During worker recovery the exact split briefly waited for capacity.
+
+One run per case, beta.6 first. The host load and free VRAM varied. GPU memory reported by the worker differed from host nvidia-smi samples. The CSV uses nvidia-smi immediately before each fault. This comparison covers all version changes together. It does not isolate warmup or test in-flight continuity or physical LAN failover. The original beta.5 service was idle before each pause and restored with the same split and a successful completion. WSL stayed running.
+
+### 2026-12-30 · Qwen3-8B prefetch and CPU recovery
+
+A separate Podman gateway and one CPU agent on Rocky-9 WSL ran Qwen3-8B Q4_K_M (5,027,783,488 bytes) with b13728 and context 1024. No model was running on the test gateway during prefetch. The first API call took 61.462 s and the repeat took 8.770 s, including source hashing. Agent preparation took 52.491 s and 0.150 ms respectively. Independent sha256sum checks matched `d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785` on both sides.
+
+Loading all 36 layers on CPU took 29.177 s. The first request returned HTTP 200 and `KIKI OK` in 3.491 s. After SIGKILL of the idle llama-server, the same agent was ready at 42 s and completed the next reply at 62 s, including 19.684 s for inference. The agent reused the cached file in 4.864 ms. One trial each, 22 input and 5 output tokens, including polling during recovery. Low available RAM briefly delayed reservation. The existing GPU workload stayed online during this CPU trial. These CPU observations do not establish a CUDA speedup or physical LAN failover time.
+
+Full Go tests, vet for cmd and internal packages, targeted race tests for prefetch, cache and protocol, JS syntax checks and HTTP 401 for unauthenticated prefetch passed.
+
+### stories15M · CPU failover
+
+Rocky-9 WSL, one physical host, two rootless Podman CPU agents, llama.cpp b9400, stories15M (98,357,920 bytes). Neither agent mounted the gateway model directory. Stopping pod-cpu moved the coordinator to backup and yielded a completed guest HTTPS response in 2 s. Killing llama-server on backup yielded a completed response in 3 s. Single runs with polling. Cold copy on backup took 640.7 ms. Warm cache preparation took 0.260 ms, excluding server load and generation. Independent sha256sum matched the source on both volumes. Go tests, vet and targeted race tests passed. Not a GPU performance comparison or a physical LAN test.
+
+## v0.20.0-beta.5 · Worker-hosted coordinator (local build)
+
+Compose places llama-server on an enrolled agent. The gateway selects the eligible allocated host with the largest combined layer count, breaking ties by host ID. The Models view shows coordinator_host. Each eligible node needs the same GGUF in /models. The agent verifies SHA-256 before launching.
+
+Rocky-9 WSL rootless Podman, one physical Ryzen 7 5800X host. Qwen3-8B Q4_K_M, 1024 context, CUDA RPC runtime b13728 (3aac6b710). CPU 30 layers (4142 MiB reserved), RTX 3070 CUDA0 six layers plus output (1725 MiB reserved). Coordinator pod-3070. 22 input / 5 output tokens, KIKI OK, HTTP 200 in 3.228 s, 4.09 generated tokens/s. The GPU worker restarted in 3 s. After SIGKILL, time through the next completed HTTP 200 including polling was 69 s for the CUDA worker and 263 s for llama-server, one trial each. The latter request itself took 87.94 s. WSL commands intermittently timed out (0x8007274c). WSL was not restarted. Go tests, vet and JS syntax checks passed. No separate physical host or LAN throughput test.
+
+After recreating the three beta.5 containers with their persistent volumes, the model restored and guest /ask returned HTTP 200 with KIKI OK. The UI bundle includes the coordinator host field.
+
 ## v0.20.0-beta.4 · Coordinator split
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)

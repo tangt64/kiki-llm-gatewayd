@@ -2,6 +2,28 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+
+### GPU memory and reservations
+
+Agents and workers look for `nvidia-smi` on PATH and also check `/usr/lib/wsl/lib/nvidia-smi` on Linux. They match a unique device name or a specified matching UUID without relying on enumeration order. `devices[].vram` retains the source and both readings in MiB. A value of -1 means missing and zero is valid. With both sources present, `free_mib` uses the lower reading. WSL driver errors and ambiguous matches block new GPU placement. Native deployments without the driver tool retain runtime-only reporting.
+
+Under the reservation lock the gateway takes the lower fresh reading across worker aliases of one UUID and the matching agent, subtracts GPU headroom and applies node and worker limits. It excludes worker samples older than 30 s and managed nodes at least 20 s old. Reservations are exclusive per GPU UUID within a gateway. For equally small memory-based plans, a verified GPU that can hold at least one repeating layer takes priority for output. Eligible benchmarks and explicit splits retain priority. `group.vram` records the readings, budget and reservation at placement. External programs can still consume memory after sampling.
+
+The selected agent fetches missing GGUF files from the gateway over the enrolled TLS session. Operators can also prefetch the file to a specific standby from the Models page. Co-located workers use their agent-managed loopback RPC endpoints.
+
+Prefetch uses the enrolled coordinator route for one explicit host. The gateway admits one transfer for up to 30 minutes and closes the connection on cancellation. This separate session carries no inference key or worker routes. Success requires the requested digest in the agent receipt and an unchanged route generation. The temporary cache pin ends with the transfer session. The remote server receives `--no-warmup` only on a GPU recovery within a previously ready model session. Initialization may move to the first inference, so measure both readiness and the first complete reply.
+
+The gateway helper permits one model stream (255) per session, bound to its selected source file. Remote RPC streams keep their allocation indices. Cache admission serializes transfers, respects quota and free-space reserve, checks size and SHA-256, then syncs and renames the temporary file. A lease pins the entry until llama-server exits. Trusted unchanged files reuse the verification result in memory using file identity, size and modification time. Agent restarts trigger revalidation. A damaged managed entry fails closed and must be removed before retrying. No KV state or in-flight requests migrate.
+
+When measuring recovery, wait for the recovery counter to increase and the model to be ready. The previous ready state can remain visible briefly after a process exits. [GPU test](PROGRESS.en.md)
+
+## v0.20.0-beta.5 · Worker-hosted coordinator (local build)
+
+Compose places llama-server on an enrolled agent. The gateway selects the eligible allocated host with the largest combined layer count, breaking ties by host ID. The Models view shows coordinator_host. Each eligible node needs the same GGUF in /models. The agent verifies SHA-256 before launching.
+
+KIKI_COORDINATOR_OFFER=1 advertises a coordinator through the enrolled reverse TLS connection. KIKI_REMOTE_COORDINATOR=1 selects remote mode. The gateway helper multiplexes control, RPC and HTTP over yamux. Session closure cancels the node process. The gateway remains on the data path. Use trusted nodes only. No live state transfer or automatic GGUF replication is implied.
+
 ## v0.20.0-beta.4 · Coordinator split
 
 The container gateway runs without llama.cpp or a GPU. A separate coordinator owns llama-server. All model layers and output use RPC workers. Native mode still supports a local runtime.

@@ -111,6 +111,9 @@ func (s *security) drop(id string) {
 	if t == nil {
 		return
 	}
+	if strings.HasSuffix(id, "-coordinator") {
+		s.registry.CoordinatorRoute(strings.TrimSuffix(id, "-coordinator"), "", "")
+	}
 	t.cancel()
 	t.listener.Close()
 	s.registry.Retire(id, t.instance, t.listener.Addr().String())
@@ -381,6 +384,9 @@ func (s *security) upgrade(w http.ResponseWriter, r *http.Request, host string) 
 		s.Unlock()
 		http.Error(w, "already waiting", 409)
 		return
+	}
+	if id == host+"-coordinator" {
+		s.registry.CoordinatorRoute(host, t.listener.Addr().String(), instance)
 	}
 	t.waiting = true
 	s.Unlock()

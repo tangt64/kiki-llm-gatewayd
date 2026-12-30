@@ -2,6 +2,19 @@
 
 **한국어** · [English](TODO.en.md)
 
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+
+- [x] TLS 자동 복제, 검증 캐시 재사용 및 CPU 컨테이너 두 개를 통한 복구.
+- [x] Qwen3-8B 대기 노드 사전 복제, 캐시 재사용과 CPU Coordinator 복구 검증.
+- [x] RTX 3070에서 같은 모델·분할·요청으로 beta.5와 beta.6의 준비 및 첫 답변 완료 시간 비교.
+- [x] WSL 드라이버 기반 VRAM 측정, UUID 중복 예약 방지, RTX 3070 자동 분할·초과 예약 거부·해제 및 UI 확인.
+- [ ] 동일 모델 GPU 여러 장의 UUID 매핑 실측, 호스트 부하를 고정한 반복 시험, 물리 LAN 장애 전환 시험.
+
+## v0.20.0-beta.5 · 워커 노드 Coordinator (로컬 빌드)
+
+- [x] 로컬 Podman 자동 배치 및 Qwen3-8B 분할 장애 복구.
+- [ ] 물리 노드 간 장애 전환, 캐시 복제, 지속 처리량과 복구 지연 개선.
+
 ## v0.20.0-beta.4 · 추론 코디네이터 분리
 
 - [x] GHCR × 4 · Cosign · SPDX · Podman · GitHub · Gitea

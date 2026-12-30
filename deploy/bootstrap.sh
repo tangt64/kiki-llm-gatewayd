@@ -27,7 +27,7 @@ call(){
  printf 'Authorization: Bearer %s\n' "$admin" | curl --noproxy '*' -fsS --max-time 300 --cacert certs/ca.pem --resolve gateway:28443:127.0.0.1 -H @- -H 'Content-Type: application/json' "https://gateway:28443/internal/$1" "${@:2}"
 }
 call enrollment -d '{"host":"pod-cpu","minutes":15}' | python3 -c 'import json,sys;print("KIKI_JOIN_TOKEN="+json.load(sys.stdin)["token"])' >agent.env
-"${compose[@]}" up -d coordinator agent
+"${compose[@]}" up -d agent
 for i in {1..90}; do
  if call workers | python3 -c 'import sys,json;sys.exit(not json.load(sys.stdin))'; then break; fi
  sleep 1

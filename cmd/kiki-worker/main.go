@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"kiki-llm-gatewayd/internal/gpumem"
 	"kiki-llm-gatewayd/internal/nodecache"
 	"log"
 	"net"
@@ -216,16 +217,16 @@ func run() error {
 		var selected []control.Device
 		for _, d := range devices {
 			if d.Name == *device {
-				if strings.Contains(strings.ToUpper(d.Description), "NVIDIA") {
-					probeNvidia(ctx, &d)
+				d.PhysicalID = *physical
+				if d.PhysicalID == "" {
+					d.PhysicalID = lastID
 				}
-				if *physical != "" {
-					d.PhysicalID = *physical
+				if strings.Contains(strings.ToUpper(d.Description), "NVIDIA") || strings.HasPrefix(d.Name, "CUDA") {
+					cards, required := gpumem.Read(ctx)
+					gpumem.Reconcile(&d, cards, required)
 				}
 				if d.PhysicalID != "" {
 					lastID = d.PhysicalID
-				} else {
-					d.PhysicalID = lastID
 				}
 				selected = append(selected, d)
 			}
@@ -372,37 +373,4 @@ func watchWorker(ctx context.Context) error {
 		delay = min(30*time.Second, 2*delay)
 	}
 	return nil
-}
-
-// Vulkan budgets can be process-local. Prefer a unique physical device match.
-func probeNvidia(ctx context.Context, d *control.Device) {
-	probe, cancel := context.WithTimeout(ctx, 2*time.Second)
-	defer cancel()
-	data, err := exec.CommandContext(probe, "nvidia-smi", "--query-gpu=name,memory.total,memory.free,uuid", "--format=csv,noheader,nounits").Output()
-	if err != nil {
-		return
-	}
-	var matched *control.Device
-	for _, line := range strings.Split(string(data), "\n") {
-		fields := strings.Split(line, ",")
-		if len(fields) != 4 || !strings.EqualFold(strings.TrimSpace(fields[0]), strings.TrimSpace(d.Description)) {
-			continue
-		}
-		if matched != nil {
-			return
-		}
-		total, e1 := strconv.ParseInt(strings.TrimSpace(fields[1]), 10, 64)
-		free, e2 := strconv.ParseInt(strings.TrimSpace(fields[2]), 10, 64)
-		if e1 != nil || e2 != nil || free < 0 || total <= 0 || free > total {
-			return
-		}
-		copy := *d
-		copy.PhysicalID = strings.TrimSpace(fields[3])
-		copy.TotalMiB = total
-		copy.FreeMiB = free
-		matched = &copy
-	}
-	if matched != nil {
-		*d = *matched
-	}
 }

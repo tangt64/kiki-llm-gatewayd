@@ -295,6 +295,27 @@ func main() {
 		reg.Release(r.PathValue("id"))
 		w.WriteHeader(204)
 	})
+	mux.HandleFunc("POST /internal/models/prefetch", func(w http.ResponseWriter, r *http.Request) {
+		if !control.Authorized(r, workerToken) {
+			http.Error(w, "unauthorized", 401)
+			return
+		}
+		if manager == nil {
+			http.Error(w, "managed inference disabled", 409)
+			return
+		}
+		var req control.PrefetchRequest
+		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&req) != nil {
+			http.Error(w, "invalid request", 400)
+			return
+		}
+		result, err := manager.Prefetch(r.Context(), req)
+		if err != nil {
+			control.JSON(w, control.ModelErrorStatus(err), map[string]string{"error": err.Error()})
+			return
+		}
+		control.JSON(w, 200, result)
+	})
 	mux.HandleFunc("POST /internal/models", func(w http.ResponseWriter, r *http.Request) {
 		if !control.Authorized(r, workerToken) {
 			http.Error(w, "unauthorized", 401)

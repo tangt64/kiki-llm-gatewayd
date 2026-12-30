@@ -4,6 +4,22 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+
+WSL 컨테이너에서 드라이버 측정 도구를 찾지 못해 가용 VRAM을 과대평가하던 문제를 수정했다. 같은 GPU UUID는 게이트웨이 내에서 중복 예약할 수 없다. [Qwen3-8B 시험](PROGRESS.md)에서 CPU 26층, GPU 10층과 출력층을 자동 배치하고 예약 해제를 확인했다.
+
+선택된 Agent는 GGUF가 없으면 가입 시 인증한 TLS 연결을 통해 Gateway에서 파일을 받는다. 모델 관리 화면에서 대기 노드를 선택해 실행 전에 파일을 복제할 수도 있다. 같은 노드의 워커에는 Agent가 관리하는 루프백 RPC로 직접 연결한다.
+
+관리 API와 Web UI에 대기 노드 사전 복제를 추가했다. 원격 GPU 복구 시 초기 워밍업을 생략하는 경로를 추가했다. [RTX 3070 실측](PROGRESS.md)에서 첫 답변까지 CUDA 워커 중단 후 19.897초, llama-server 중단 후 10.758초 걸렸다(각 1회).
+
+Rocky-9 WSL의 단일 물리 호스트에서 루트리스 Podman CPU Agent 2개, llama.cpp b9400, stories15M(98,357,920바이트)으로 검증했다. 두 Agent 모두 Gateway 모델 디렉터리를 마운트하지 않았다. pod-cpu 중지 후 backup으로 Coordinator가 이동해 2초 만에 게스트 HTTPS 답변을 받았다. backup의 llama-server 강제 종료 후 답변까지 3초였다. 각각 1회, 조회 대기 포함이다. backup 최초 복제는 640.7ms, 캐시 재사용 준비는 0.260ms였다. 이 두 수치에는 모델 적재와 생성 시간이 포함되지 않는다. 양쪽 볼륨을 각각 sha256sum으로 검사해 원본과 일치했다. Go 전체 테스트, vet, 대상 패키지 경쟁 조건 검사를 통과했다. 이 stories15M 시험의 범위는 동일 호스트 CPU 복구였다.
+
+## v0.20.0-beta.5 · 워커 노드 Coordinator (로컬 빌드)
+
+Compose 환경에서 가입한 Agent가 llama-server를 실행한다. Gateway는 배정된 레이어 합계가 가장 큰 실행 가능 노드를 선택하고 동률이면 호스트 ID 순으로 정한다. 모델 화면에 coordinator_host를 표시한다. 후보 노드의 /models에 같은 GGUF를 준비해야 하며 Agent가 실행 전 SHA-256을 검증한다.
+
+Rocky-9 WSL 루트리스 Podman, 단일 Ryzen 7 5800X 호스트에서 Qwen3-8B Q4_K_M, 문맥 1024, CUDA RPC 런타임 b13728(3aac6b710)을 사용했다. CPU 30층(4142 MiB 예약), RTX 3070 CUDA0 6층과 출력층(1725 MiB 예약), Coordinator pod-3070으로 실행했다. 입력 22·출력 5토큰, KIKI OK, HTTP 200, 3.228초, 생성 4.09토큰/초였다. GPU 워커는 3초 만에 재시작했다. SIGKILL 후 다음 HTTP 200 응답 완료까지 조회 간격 포함 CUDA 워커 69초, llama-server 263초였다. 각 1회 측정하며 후자의 추론 요청 자체는 87.94초 걸렸다. WSL 접속 시간 초과(0x8007274c)가 간헐적으로 발생했으며 WSL은 재시작하지 않았다. Go 테스트·vet·JS 구문 검사 통과. 별도 물리 호스트 및 LAN 처리량은 검증하지 않았다.
+
 ## v0.20.0-beta.4 · 추론 코디네이터 분리
 
 [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.4) · [SHA-256](docs/releases/v0.20.0-beta.4/images.txt)

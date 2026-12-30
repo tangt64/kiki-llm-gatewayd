@@ -9,6 +9,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -149,7 +150,30 @@ func (r *Registry) preview(g Group, b *BenchReport) (Group, error) {
 		if d.FreeMiB < 0 || d.FreeMiB > d.TotalMiB {
 			return Group{}, ErrCapacity
 		}
+		if d.VRAM != nil && d.VRAM.Source == "unavailable" {
+			continue
+		}
 		d.FreeMiB = min(d.TotalMiB, d.FreeMiB+a.ReservedMiB)
+		// Release the same allocation in the simulated node inventory only.
+		if a.Device != "CPU" {
+			key := strings.ToLower(w.HostID)
+			n, ok := sim.nodes[key]
+			if !ok {
+				continue
+			}
+			n.GPUs = append([]Device(nil), n.GPUs...)
+			for i := range n.GPUs {
+				gpu := &n.GPUs[i]
+				if gpu.VRAM != nil && gpu.VRAM.Source == "unavailable" {
+					continue
+				}
+				if gpu.Description == a.Device || d.PhysicalID != "" && strings.EqualFold(d.PhysicalID, gpu.PhysicalID) {
+					gpu.FreeMiB = min(gpu.TotalMiB, gpu.measuredFree()+a.ReservedMiB)
+					gpu.VRAM = nil
+				}
+			}
+			sim.nodes[key] = n
+		}
 	}
 	return sim.reserve(g.Request, b)
 }

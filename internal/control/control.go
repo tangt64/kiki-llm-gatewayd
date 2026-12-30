@@ -8,12 +8,47 @@ import (
 	"time"
 )
 
+// VRAMSample preserves both source readings. -1 denotes an unavailable
+// source. Zero is a real measurement and must never trigger fallback.
+type VRAMSample struct {
+	Source     string `json:"source"`
+	HostMiB    int64  `json:"host_mib"`
+	BackendMiB int64  `json:"backend_mib"`
+}
+
 type Device struct {
-	PhysicalID  string `json:"physical_id,omitempty"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	TotalMiB    int64  `json:"total_mib"`
-	FreeMiB     int64  `json:"free_mib"`
+	VRAM        *VRAMSample `json:"vram,omitempty"`
+	PhysicalID  string      `json:"physical_id,omitempty"`
+	Name        string      `json:"name"`
+	Description string      `json:"description"`
+	TotalMiB    int64       `json:"total_mib"`
+	FreeMiB     int64       `json:"free_mib"`
+}
+
+func (d Device) measuredFree() int64 {
+	free := d.FreeMiB
+	if d.VRAM == nil {
+		return free
+	}
+	v := d.VRAM
+	switch v.Source {
+	case "nvidia-smi":
+		if v.HostMiB < 0 || v.HostMiB > d.TotalMiB || v.BackendMiB < -1 {
+			return 0
+		}
+		free = min(free, v.HostMiB)
+		if v.BackendMiB >= 0 {
+			free = min(free, v.BackendMiB)
+		}
+	case "llama.cpp":
+		if v.BackendMiB < 0 {
+			return 0
+		}
+		free = min(free, v.BackendMiB)
+	default:
+		return 0
+	}
+	return free
 }
 
 type Link struct {
@@ -40,17 +75,18 @@ type Worker struct {
 }
 
 type Registry struct {
-	runtime    *runtimeRegistry
-	policyFile string
-	nodes      map[string]Node
-	policies   map[string]WorkerPolicy
-	headroom   int64
-	commands   map[string]DiskCommand
-	jobs       map[string]*Deployment
-	mu         sync.Mutex
-	workers    map[string]Worker
-	ttl        time.Duration
-	groups     map[string]*Group
+	coordinators map[string]coordRoute
+	runtime      *runtimeRegistry
+	policyFile   string
+	nodes        map[string]Node
+	policies     map[string]WorkerPolicy
+	headroom     int64
+	commands     map[string]DiskCommand
+	jobs         map[string]*Deployment
+	mu           sync.Mutex
+	workers      map[string]Worker
+	ttl          time.Duration
+	groups       map[string]*Group
 }
 
 const TelemetryTTL = 30 * time.Second
@@ -85,6 +121,11 @@ func (r *Registry) Update(w Worker) {
 		age = int64((24 * time.Hour) / time.Millisecond)
 	}
 	w.Measured = w.Seen.Add(-time.Duration(age) * time.Millisecond)
+	if len(w.Devices) == 1 && w.Devices[0].VRAM != nil {
+		d := w.Devices[0]
+		d.FreeMiB = d.measuredFree()
+		w.Devices = []Device{d}
+	}
 	r.workers[w.ID] = w
 }
 

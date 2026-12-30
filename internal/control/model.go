@@ -57,7 +57,20 @@ type modelSession struct {
 	cancel    context.CancelFunc
 	cachePath string
 	prepared  bool
+	served    bool
 	unpin     func()
+}
+
+func (s *modelSession) gpuRecovery(alloc []Allocation) bool {
+	if !s.served {
+		return false
+	}
+	for _, a := range alloc {
+		if a.Device != "" && !strings.EqualFold(a.Device, "CPU") {
+			return true
+		}
+	}
+	return false
 }
 
 type ModelManager struct {
@@ -243,13 +256,29 @@ func (m *ModelManager) startLocked(ctx context.Context, req ModelRequest) (Model
 	// The offline inference process has no use for the Hub download credential.
 	for _, item := range os.Environ() {
 		name, _, _ := strings.Cut(item, "=")
-		if strings.EqualFold(name, "HF_TOKEN") || strings.EqualFold(name, "HUGGING_FACE_HUB_TOKEN") {
+		if strings.EqualFold(name, "KIKI_COORD_RECOVERY") || strings.EqualFold(name, "HF_TOKEN") || strings.EqualFold(name, "HUGGING_FACE_HUB_TOKEN") {
 			continue
 		}
 		cmd.Env = append(cmd.Env, item)
 	}
 	if lib != "" {
 		cmd.Env = append(cmd.Env, "LD_LIBRARY_PATH="+lib+":"+os.Getenv("LD_LIBRARY_PATH"))
+	}
+	if os.Getenv("KIKI_REMOTE_COORDINATOR") == "1" {
+		host, route := m.reg.chooseCoordinator(group.Allocations)
+		if host == "" {
+			err = ErrCapacity
+			return ModelStatus{}, err
+		}
+		m.current.Group.Coordinator = host
+		if m.session.Load().gpuRecovery(group.Allocations) {
+			cmd.Env = append(cmd.Env, "KIKI_COORD_RECOVERY=1")
+		}
+		var ids []string
+		for _, a := range group.Allocations {
+			ids = append(ids, a.WorkerID)
+		}
+		cmd.Env = append(cmd.Env, "KIKI_COORD_WORKERS="+strings.Join(ids, ","), "KIKI_COORD_ADDR="+route.addr, "KIKI_COORD_SECRET="+route.secret, "KIKI_COORD_SHA="+digest)
 	}
 	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
 	if trace {
@@ -304,6 +333,7 @@ func (m *ModelManager) startLocked(ctx context.Context, req ModelRequest) (Model
 					err = fmt.Errorf("reserved worker lost before readiness")
 					return ModelStatus{}, err
 				}
+				m.session.Load().served = true
 				m.current.Group.State = "ready"
 				m.current.State = "ready"
 				m.runCtx, m.cancelRun = context.WithCancel(context.Background())
