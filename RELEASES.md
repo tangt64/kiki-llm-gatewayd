@@ -4,6 +4,12 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+
+개발 중이며 공개 릴리즈는 beta.6이다. Windows에서 실행 중인 `Qwen3-8B` 한 개를 KIKI의 로컬 UI와 API에서 공유한다. Podman의 `kiki-agent-cuda`는 GPU와 VRAM만 관찰한다. 이 이미지에는 llama.cpp와 모델 가중치가 없으며, 추론 서버의 레이어를 변경하지 않는다.
+
+태그 워크플로에 다섯 번째 이미지의 빌드, Cosign 서명과 SPDX 증명 단계를 구성했다. 로컬 시험에서는 관찰 Agent 종료 후 12.599초 만에 측정이 재개됐다. 기존 Windows 서버에서는 CPU와 Vulkan 모듈이 확인됐다. CUDA 모듈이나 실제 레이어 분할 수는 확인되지 않았다. 이 시험은 CUDA 분할 추론이나 모델 장애 복구를 입증하지 않는다.
+
 ## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 
 2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [images.txt](docs/releases/v0.20.0-beta.6/images.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.6/SHA256SUMS)

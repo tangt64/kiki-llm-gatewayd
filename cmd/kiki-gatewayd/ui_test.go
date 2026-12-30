@@ -9,7 +9,7 @@ import (
 
 func TestUIRoutes(t *testing.T) {
 	mux := http.NewServeMux()
-	registerUI(mux, "admin", true, false, true, false)
+	registerUI(mux, "admin", true, false, true, false, false)
 	for _, path := range []string{"/", "/ui/app.js", "/ui/styles.css"} {
 		response := httptest.NewRecorder()
 		mux.ServeHTTP(response, httptest.NewRequest("GET", path, nil))

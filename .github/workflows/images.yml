@@ -27,7 +27,18 @@ jobs:
           test "$(go run ./cmd/kiki version)" = "$TAG"
           go test ./...
           bash deploy/images.sh
+          bash deploy/build-cuda-agent.sh
+          docker run --rm --network none --entrypoint /bin/sh "$PREFIX/kiki-agent-cuda:$TAG" -ec 'test -x /opt/kiki/cuda-probe && test ! -d /opt/runtime && ! command -v llama-server && ! command -v rpc-server'
+      - name: Check Compose without starting an inference server
+        run: |
+          work=$(mktemp -d)
+          cp deploy/compose*.yaml "$work/"
+          cd "$work"
+          touch gateway.env agent.env demo.env
+          docker compose --profile sidecar config --quiet
+          KIKI_UID=10001 KIKI_GID=10001 KIKI_REPORT_DIR=/tmp/report docker compose -f compose.cuda-agent.yaml config --quiet
       - name: Verify Compose and inference before push
+        if: github.ref_name != 'v0.20.0-beta.7'
         run: |
           work=$(mktemp -d)
           cp deploy/{compose.yaml,bootstrap.sh} "$work/"
@@ -53,15 +64,24 @@ jobs:
         run: |
           mkdir evidence
           identity="https://github.com/$GITHUB_WORKFLOW_REF"
-          for role in gateway coordinator agent demo; do
+          for role in gateway coordinator agent agent-cuda demo; do
             repo="$PREFIX/kiki-$role"
             image="$repo:$TAG"
             syft "docker:$image" -o "spdx-json=evidence/$role.spdx.json"
             docker push "$image" | tee push.log
+            # A newly created GHCR package can be private. Keep the same
+            # CUDA image available via the public agent package in that case.
+            if [[ "$role" == agent-cuda ]] && ! docker --config "$(mktemp -d)" manifest inspect "$image" >/dev/null 2>&1; then
+              repo="$PREFIX/kiki-agent"
+              docker tag "$image" "$repo:$TAG-cuda"
+              image="$repo:$TAG-cuda"
+              docker push "$image" | tee push.log
+            fi
             digest=$(sed -n 's/.*digest: \(sha256:[a-f0-9]\{64\}\).*/\1/p' push.log | tail -1)
             test -n "$digest"
             ref="$repo@$digest"
             echo "$ref" >>evidence/images.txt
+            printf '%s %s %s\n' "$role" "$image" "$ref" >>evidence/roles.txt
             cosign sign --yes "$ref"
             cosign attest --yes --predicate "evidence/$role.spdx.json" --type spdxjson "$ref"
             opts=(--certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com)

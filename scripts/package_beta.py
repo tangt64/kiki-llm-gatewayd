@@ -29,6 +29,10 @@ for target in ("windows", "linux"):
         p = dst / doc
         p.write_bytes(Path(doc).read_bytes())
         payload.append(p)
+    if target == "windows":
+        launcher = dst / "start_shared.ps1"
+        launcher.write_bytes(Path("scripts/start_shared.ps1").read_bytes())
+        payload.append(launcher)
     go_root = Path(subprocess.check_output(["go","env","GOROOT"], text=True).strip())
     go_license = dst / "LICENSE-Go.txt"
     go_license.write_bytes((go_root / "LICENSE").read_bytes())
@@ -57,7 +61,7 @@ for target in ("windows", "linux"):
             if len(tar.getmembers()) != len(payload): raise RuntimeError("bad tar")
     files.append(archive)
 manifest = out / "release.json"
-manifest.write_text(json.dumps({"version":version,"channel":"local-preview","license":"Apache-2.0",
+manifest.write_text(json.dumps({"version":version,"channel":os.environ.get("KIKI_RELEASE_CHANNEL","local-preview"),"license":"Apache-2.0",
     "go":subprocess.check_output(["go","version"],text=True).strip(),
     "archives":[p.name for p in files]},indent=2)+"\n", encoding="utf8")
 files.append(manifest)

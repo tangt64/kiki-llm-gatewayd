@@ -2,6 +2,12 @@
 
 **한국어** · [English](ARCHITECTURE.en.md)
 
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+
+Windows의 `kiki-gatewayd -shared-model Qwen3-8B`가 기존 루프백 서버의 `/health`와 `/v1/models`를 확인한 뒤 같은 모델의 채팅 요청만 전달한다. 다른 모델 요청은 400, 공유 서버 또는 모델이 준비되지 않으면 503을 반환한다. 관리형 모델 디렉터리나 런타임 레지스트리와 함께 사용할 수 없다.
+
+`kiki-agent cuda-observe`는 `/dev/dxg`와 읽기 전용 WSL 드라이버로 CUDA UUID를 수집한다. 3초마다 nvidia-smi 표본과 대조해 전용 디렉터리의 `cuda.json`을 원자적으로 교체한다. 네트워크, 토큰, 모델 볼륨이 필요 없다. Gateway는 관리 인증이 필요한 `GET /internal/ui/shared`에서 12초 넘은 표본을 제외한다. 이 값은 관찰용으로만 사용한다. 공용 모델에 VRAM을 중복 예약하거나 Agent 장애를 모델 장애로 처리하지 않는다.
+
 ## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 
 GHCR의 Gateway, Coordinator, Agent, Demo는 Linux amd64 CPU 이미지다. RTX 3070 실측에는 별도로 빌드한 CUDA Agent를 사용했다. 기본 Compose 구성은 Agent에서 Coordinator를 실행한다. 별도 Coordinator를 사용하면 Gateway가 공유 IPC 볼륨으로 네트워크가 차단된 컨테이너와 통신한다. [두 구성의 복구 실측](PROGRESS.md)

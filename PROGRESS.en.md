@@ -2,6 +2,22 @@
 
 [한국어](PROGRESS.md) · **English**
 
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+
+2026-12-30 · Windows WinGet llama.cpp b9354, Qwen3-8B Q4_K_M, context 8192, one slot. We kept the existing `127.0.0.1:19326` server and authentication settings. WSL could not reach that loopback endpoint directly. We left WSL running and launched no additional llama-server, RPC server or model.
+
+| Trial | Observation |
+|---|---|
+| Rocky-9 rootless Podman | Standalone image built, network none, CUDA Driver API and nvidia-smi matched the RTX 3070 UUID, 8,192 MiB total |
+| Windows gateway → shared server | HTTP 200, `KIKI OK`, 22 input and 5 output tokens, 17.870 s |
+| Chrome chat | Model and VRAM visible, one streamed response, `KIKI OK` and saved conversation |
+| Observer SIGKILL | One automatic Podman restart, 12.599 s to the new instance's first report |
+| Observer paused | Samples older than 12 s excluded, HTTP 200, `KIKI OK`, 22 input and 5 output tokens, 81.534 s. Reports resumed on unpause |
+
+One run each, including shared server wait time. The second request reused 21 cached input tokens. Concurrent load was uncontrolled, so these times are unsuitable for a speed comparison. Full Go tests, vet and JS syntax checks passed.
+
+The existing Windows server loaded CPU and Vulkan modules. We could not confirm a CUDA backend or an actual layer count. This trial does not establish CUDA split inference or model recovery.
+
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 
 ### 2026-12-30 · Published image validation and recovery

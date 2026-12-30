@@ -22,6 +22,10 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+
+The local UI and API share the existing Windows `Qwen3-8B` server. Podman runs `kiki-agent-cuda` to observe GPU devices and VRAM only. This image contains no llama.cpp or weights and cannot change inference layer placement. [Setup](BETA.en.md) · [Measurements](PROGRESS.en.md)
+
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 
 The four GHCR images for Gateway, Coordinator, Agent and Demo are Linux amd64 CPU builds. RTX 3070 tests used a separately built CUDA agent. [Installation and verification](BETA.en.md) · [Image digests](docs/releases/v0.20.0-beta.6/images.txt)

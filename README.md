@@ -20,6 +20,10 @@ Go 게이트웨이와 워커, 가용 메모리 기반 자동 분할 계획 및 �
 
 **현재는 장비 검증 단계다.** [로컬 추론 시험](docs/local-cpu.ko.md)에서 Qwen3-8B를 Ryzen 7 5800X로 실행했고, CPU와 RTX 3070에 반복 레이어를 35개와 1개로 나눠서도 응답을 확인했다. CPU 전용 RPC 워커 역시 같은 PC에서 시험했다. [두 PC의 GPU를 연결하는 실험](ARCHITECTURE.md)은 아직 진행하지 않았다.
 
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+
+Windows에서 실행 중인 `Qwen3-8B` 한 개를 KIKI의 로컬 UI와 API에서 공유한다. Podman의 `kiki-agent-cuda`는 GPU와 VRAM만 관찰한다. 이 이미지에는 llama.cpp와 모델 가중치가 없으며, 추론 서버의 레이어를 변경하지 않는다. [실행 방법](BETA.md) · [검증 결과](PROGRESS.md)
+
 ## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 
 GHCR의 Gateway, Coordinator, Agent, Demo는 Linux amd64 CPU 이미지다. RTX 3070 실측에는 별도로 빌드한 CUDA Agent를 사용했다. [설치와 검증](BETA.md) · [이미지 다이제스트](docs/releases/v0.20.0-beta.6/images.txt)

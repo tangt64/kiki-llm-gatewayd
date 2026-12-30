@@ -64,6 +64,7 @@ async function api(path, method = "GET", data) {
   return response.status === 204 ? null : response.json();
 }
 function disconnect(message = "") {
+  $("shared-panel").hidden=true;
  clearJoin(); $("security-rows").replaceChildren();
   $("prefetch-result").textContent = "";
   $("prefetch-form").reset();
@@ -98,11 +99,11 @@ async function refresh() {
   if (!config || polling) return;
   const current = session; polling = true;
   try {
-    const [workers, groups, models, cache, journal, files, bench, inventory, registry, security] = await Promise.all([
+    const [workers, groups, models, cache, journal, files, bench, inventory, registry, security, shared] = await Promise.all([
       api("/internal/workers"), api("/internal/groups"),
       config.models ? api("/internal/models") : [],
       config.cache ? api("/internal/cache") : null, api("/internal/ui/events"), api("/internal/ui/files"), api("/internal/ui/benchmark"),
-      api("/internal/nodes"),api("/internal/runtimes"),api("/internal/enrollment")
+      api("/internal/nodes"),api("/internal/runtimes"),api("/internal/enrollment"), config.shared ? api("/internal/ui/shared") : null
     ]);
     if (current !== session) return;
     renderSecurity(security,list(inventory));renderRegistry(registry,list(inventory));renderInventory(list(inventory), list(workers));
@@ -111,7 +112,7 @@ async function refresh() {
     renderLayers(list(workers),list(models));
     renderController(list(models),journal);
     deploymentOptions(files,cache,list(workers),list(groups));
-    renderModels(list(models), list(groups)); updateChatModel(list(models));
+    renderModels(list(models), list(groups)); updateChatModel(shared ? renderShared(shared) : list(models));
     renderCache(cache);
     renderDisks([...list(workers),...list(inventory).filter(n=>n.disk).map(n=>({id:"node:"+n.host_id.toLowerCase(),instance:n.instance,host_id:n.host_id,disk:n.disk,shared:true}))]);
     renderBench(bench,list(models),list(workers));
@@ -119,7 +120,7 @@ async function refresh() {
     renderScaleHistory(bench.scale_history);
     renderProfiles(bench.profiles);
     renderNetwork(list(workers),list(models));
-    renderHome(list(workers),list(models),bench.traffic||[],journal);
+    renderHome(list(workers),list(models),bench.traffic||[],journal,shared);
     $("connection").className = "badge good"; $("connection").textContent = "연결됨";
     $("updated").textContent = "마지막 갱신 " + new Date().toLocaleTimeString("ko-KR");
   } catch (error) {
@@ -1505,7 +1506,16 @@ function resetHome(){
   finder.close();
   for(const id of ["summary","home-routes","rps-chart","journal-items"]) $(id).replaceChildren();
 }
-function renderHome(workers,models,traffic,journal){
+function renderShared(shared){
+  $("shared-panel").hidden=false;
+  $("shared-model").textContent=shared.model;
+  $("shared-state").textContent=shared.ready?"연결됨 · 기존 서버 사용":"공유 서버 연결 대기";
+  const cards=list(shared.cuda?.devices);
+  $("shared-gpu").textContent=cards.map(d=>d.name).join(" · ")||(shared.observer?"측정 대기":"연결 안 함");
+  $("shared-vram").textContent=cards.length?cards.map(d=>"VRAM 여유 "+mib(d.free_mib)+" / "+mib(d.total_mib)).join(" · ")+" · 추론 백엔드 미확인":"장치 상태와 채팅 연결은 독립적입니다";
+  return [{state:shared.ready?"ready":"waiting",group:{request:{id:shared.model,model:"shared/"+shared.model}}}];
+}
+function renderHome(workers,models,traffic,journal,shared){
   const sum=key=>traffic.reduce((n,t)=>n+(t[key]||0),0);
   const devices=workers.flatMap(w=>list(w.devices));
   const cpus=devices.filter(d=>d.name.toUpperCase()==="CPU").length;
@@ -1517,7 +1527,7 @@ function renderHome(workers,models,traffic,journal){
   summary.replaceChildren();
   for(const [label,value,info,route] of [
     ["연결 워커",workers.length,"GPU "+(devices.length-cpus)+" · CPU "+cpus,"workers"],
-    ["준비된 모델",ready.length,config.models?"관리 모델 "+models.length+"개":"모델 관리 비활성","models"],
+    ["준비된 모델",shared?Number(shared.ready):ready.length,shared?"공유 서버 · "+shared.model:config.models?"관리 모델 "+models.length+"개":"모델 관리 비활성",shared?"chat":"models"],
     ["처리 중 요청",sum("Busy"),"대기 "+sum("Queued")+"건","traffic"],
     ["응답 지연 P95",latencies.length?Math.round(Math.max(...latencies))+" ms":"—","모델별 P95 중 최댓값","traffic"]
   ]){
@@ -1549,7 +1559,8 @@ function renderHome(workers,models,traffic,journal){
       if(allocations.length)routes.append(nodes,strip);
     }
   }
-  if(!models.length)routes.append(node("p","배포된 모델이 없습니다."));
+  if(shared)routes.append(node("strong",shared.model),badge(shared.ready?"공유 서버 연결됨":"공유 서버 대기",shared.ready?"good":"warn"),node("p","기존 서버에서 모델을 관리합니다. 워커 예약과 레이어 배치는 제공되지 않습니다."));
+  else if(!models.length)routes.append(node("p","배포된 모델이 없습니다."));
   const chart=$("rps-chart"),rps=sum("RPS"),now=Date.now();
   if(!traffic.length)series.length=0;
   else{

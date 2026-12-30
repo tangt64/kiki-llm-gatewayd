@@ -26,6 +26,10 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "cuda-observe" {
+		observeCUDA()
+		return
+	}
 	host, _ := os.Hostname()
 	var m manager
 	syncRuntime := flag.Bool("runtime-sync", os.Getenv("KIKI_RUNTIME_SYNC") == "1", "trust configured gateway as runtime distributor")

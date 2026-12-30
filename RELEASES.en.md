@@ -4,6 +4,12 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+
+In development. The published prerelease remains beta.6. The local UI and API share the existing Windows `Qwen3-8B` server. Podman runs `kiki-agent-cuda` to observe GPU devices and VRAM only. This image contains no llama.cpp or weights and cannot change inference layer placement.
+
+The tag workflow now includes build, Cosign signing and SPDX attestation for a fifth image. Local observations resumed 12.599 s after the observer was killed. The existing Windows server loaded CPU and Vulkan modules. We could not confirm a CUDA backend or an actual layer count. This trial does not establish CUDA split inference or model recovery.
+
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 
 2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [images.txt](docs/releases/v0.20.0-beta.6/images.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.6/SHA256SUMS)

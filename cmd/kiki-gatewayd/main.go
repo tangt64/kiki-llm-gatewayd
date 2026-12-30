@@ -37,6 +37,8 @@ var inferenceTransport = &http.Transport{
 func main() {
 	addr := flag.String("listen", "127.0.0.1:8080", "HTTP listen address")
 	upstream := flag.String("upstream", "http://127.0.0.1:8081", "configured llama-server URL")
+	sharedModel := flag.String("shared-model", "", "use only this existing model on a loopback upstream")
+	cudaReport := flag.String("cuda-report", "", "optional local CUDA observer report for shared mode")
 	modelDir := flag.String("model-dir", "", "enable managed inference from this GGUF directory")
 	canary := flag.String("runtime-canary", "", "optional local GGUF for post-update one-token RPC inference")
 	registryFile := flag.String("runtime-registry", "", "trusted runtime catalog for managed cluster")
@@ -96,6 +98,13 @@ func main() {
 		defer cache.Close()
 	}
 	upstreamToken := os.Getenv("KIKI_UPSTREAM_TOKEN")
+	shared := sharedServer{target.String(), upstreamToken, *sharedModel, *cudaReport}
+	if *cudaReport != "" && *sharedModel == "" {
+		log.Fatal("-cuda-report requires -shared-model")
+	}
+	if *sharedModel != "" && (*modelDir != "" || *canary != "" || *registryFile != "" || !validSharedOrigin(target) || strings.TrimSpace(*sharedModel) != *sharedModel) {
+		log.Fatal("-shared-model requires a loopback HTTP origin without managed inference or runtime management")
+	}
 	var manager *control.ModelFleet
 	if *modelDir != "" {
 		if target.Scheme != "http" || target.Path != "" || target.RawQuery != "" {
@@ -139,7 +148,10 @@ func main() {
 		defer chats.Close()
 		registerChat(mux, workerToken, chats)
 	}
-	registerUI(mux, workerToken, manager != nil, cache != nil, chats != nil, *local)
+	registerUI(mux, workerToken, manager != nil, cache != nil, chats != nil, *local, *sharedModel != "")
+	if *sharedModel != "" {
+		mux.HandleFunc("GET /internal/ui/shared", shared.status(workerToken))
+	}
 	if cache != nil {
 		registerCache(mux, cache, workerToken)
 	}
@@ -492,6 +504,10 @@ func main() {
 				return
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, 4<<20)
+		}
+		if *sharedModel != "" {
+			shared.forward(w, r, proxy)
+			return
 		}
 		proxy.ServeHTTP(w, r)
 	}

@@ -2,6 +2,22 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+
+2026-12-30 · Windows WinGet llama.cpp b9354, Qwen3-8B Q4_K_M, 문맥 8192, 슬롯 1개. 기존 `127.0.0.1:19326` 서버와 인증 설정을 유지했다. WSL에서는 이 루프백 주소에 직접 접속되지 않았다. WSL을 재시작하지 않았고 별도 llama-server, RPC 서버나 모델을 실행하지 않았다.
+
+| 시험 | 실측 |
+|---|---|
+| Rocky-9 루트리스 Podman | 전용 이미지 빌드, 네트워크 none, CUDA Driver API와 nvidia-smi에서 RTX 3070 UUID 일치, 총 8,192 MiB |
+| Windows Gateway → 공유 서버 | HTTP 200, `KIKI OK`, 입력 22·출력 5토큰, 17.870초 |
+| Chrome 채팅 | 모델과 VRAM 표시, 스트리밍 1건, `KIKI OK`와 대화 저장 완료 |
+| 관찰 Agent SIGKILL | Podman 자동 재시작 1회, 새 인스턴스의 첫 기록까지 12.599초 |
+| 관찰 Agent 일시정지 | 12초가 지난 표본 제외, HTTP 200, `KIKI OK`, 입력 22·출력 5토큰, 81.534초. 재개 후 상태 갱신 |
+
+요청별 1회 측정이며 공유 서버 대기 시간도 포함한다. 두 번째 요청은 입력 21토큰이 캐시됐고 다른 부하를 통제하지 않았다. 속도 비교에 사용하지 않는다. Go 전체 테스트, vet, JS 구문 검사를 통과했다.
+
+기존 Windows 서버에서는 CPU와 Vulkan 모듈이 확인됐다. CUDA 모듈이나 실제 레이어 분할 수는 확인되지 않았다. 이 시험은 CUDA 분할 추론이나 모델 장애 복구를 입증하지 않는다.
+
 ## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 
 ### 2026-12-30 · 공식 이미지 배포와 복구 검증

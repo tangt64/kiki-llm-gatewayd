@@ -1,0 +1,22 @@
+# Standalone WSL observer. Do not layer this over compose.yaml.
+services:
+  agent-cuda:
+    image: ${KIKI_CUDA_IMAGE:-ghcr.io/tangt64/kiki-agent-cuda:v0.20.0-beta.7}
+    network_mode: none
+    read_only: true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "/opt/kiki/kiki-agent", "cuda-observe", "health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    userns_mode: keep-id
+    user: "${KIKI_UID:?set KIKI_UID}:${KIKI_GID:?set KIKI_GID}"
+    devices: ["/dev/dxg"]
+    volumes:
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+      - ${KIKI_REPORT_DIR:?use a dedicated report directory}:/report:rw
+    environment:
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib

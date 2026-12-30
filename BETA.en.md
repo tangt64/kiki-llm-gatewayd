@@ -1,7 +1,33 @@
-# KIKI LLM Gateway v0.20.0-beta.6
+# KIKI LLM Gateway v0.20.0-beta.7
 [한국어](BETA.md) · English
 
-This public beta for local evaluation runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
+This local development build runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
+
+## v0.20.0-beta.7 · Shared Windows server and CUDA agent (local validation)
+
+The local UI and API share the existing Windows `Qwen3-8B` server. Podman runs `kiki-agent-cuda` to observe GPU devices and VRAM only. This image contains no llama.cpp or weights and cannot change inference layer placement.
+
+**Use this procedure alone for a shared server.** Do not run the beta.6 full Compose, bootstrap or runtime build steps below in this setup. Use `PREFIX=localhost` for source builds. For registry deployment, verify the third field of the `agent-cuda` row in `roles.txt` inside `image-evidence.zip`. Set `KIKI_CUDA_IMAGE` to that digest reference in place of the build command and local image assignment below.
+
+The existing Windows endpoint must respond to `http://127.0.0.1:19326/health` and `/v1/models`. Run the following from the repository root in PowerShell 7.4 or later. With the Windows archive, run `./start_shared.ps1` in the extracted folder. The script starts only the gateway.
+
+```powershell
+go build -o bin/kiki-gatewayd.exe ./cmd/kiki-gatewayd
+./scripts/start_shared.ps1 -Gateway ./bin/kiki-gatewayd.exe
+```
+
+Use the [chat UI](http://127.0.0.1:19327/#/chat) only on this PC. Never proxy the trusted loopback UI externally. For optional GPU reporting, use the same checkout in WSL with Linux amd64, Go, a C compiler, Podman, podman-compose and the WSL NVIDIA driver. If the distribution omits the Go license at the expected locations, set `GO_LICENSE` to the path of the Go LICENSE file.
+
+```bash
+export PREFIX=localhost TAG=v0.20.0-beta.7
+export KIKI_UID=$(id -u) KIKI_GID=$(id -g) KIKI_REPORT_DIR="$PWD/bin/cuda-report"
+mkdir -p "$KIKI_REPORT_DIR"
+bash deploy/build-cuda-agent.sh
+export KIKI_CUDA_IMAGE="localhost/kiki-agent-cuda:$TAG"
+podman-compose -p kikicuda7 -f deploy/compose.cuda-agent.yaml up -d
+```
+
+Share only the dedicated report directory. Point the Windows `-Report` parameter to its `cuda.json` if using a custom path. The shared server determines the actual inference backend independently of device visibility. Keep existing servers, tunnels and authentication intact.
 
 ## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 

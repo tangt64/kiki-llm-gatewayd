@@ -23,5 +23,5 @@ for component in gateway coordinator agent demo; do
    cp -a "$CUDA_RUNTIME_DIR" "$ctx/runtime"
    extra=(--build-arg "AGENT_BASE=${CUDA_BASE:?provide a compatible CUDA runtime image}")
  fi
- "$engine" build "${extra[@]}" --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.6}" -f "deploy/Containerfile.$component" "$ctx"
+ "$engine" build "${extra[@]}" --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.7}" -f "deploy/Containerfile.$component" "$ctx"
 done

@@ -38,6 +38,10 @@
 <a href="#/journal"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v6l4 2"/></svg>이벤트 이력</a>
 <button id="logout" class="secondary">연결 해제</button></nav>
 <section id="overview" class="intro"><div><p class="eyebrow">KIKI LLM Gateway</p><h1 id="page-title">워커 현황</h1></div><div class="tools"><p id="updated">상태를 불러오는 중</p><button id="refresh" class="secondary">새로고침</button></div></section>
+<aside id="shared-panel" class="panel" hidden>
+<div><span>공유 추론 서버</span><strong id="shared-model"></strong><small id="shared-state"></small></div>
+<div><span>CUDA Agent · 장치 관찰 전용</span><strong id="shared-gpu"></strong><small id="shared-vram"></small></div>
+<a href="#/chat">채팅 열기 →</a></aside>
 <div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
 <dialog id="worker-settings"><form id="worker-settings-form">
 <h2 id="settings-title">워커 실행 설정</h2>
@@ -150,7 +154,7 @@
 <button class="secondary" id="prefetch-submit">사전 복제</button>
 </form><p role="status" id="prefetch-result"></p>
 <h3>자원 배치</h3><div class="table-wrap"><table><thead><tr><th>그룹</th><th>워커 / 장치</th><th>레이어</th><th>예약 메모리</th><th>상태</th></tr></thead><tbody id="allocation-rows"></tbody></table></div></section>
-<section id="chat" class="panel section"><header><div><h2>모델 채팅</h2><p>실행 중인 관리 모델과 스트리밍 대화</p></div><button id="chat-clear" type="button" class="secondary">새 대화</button></header>
+<section id="chat" class="panel section"><header><div><h2>모델 채팅</h2><p>연결된 모델과 스트리밍 대화</p></div><button id="chat-clear" type="button" class="secondary">새 대화</button></header>
 <div id="chat-sessions" class="chat-sessions" hidden><label>저장된 대화<select id="chat-session"><option value="">새 대화</option></select></label><label>세션 제목<input id="chat-title" maxlength="80" placeholder="첫 메시지로 제목 생성"></label><div class="actions"><button id="chat-rename" type="button" class="secondary" disabled>이름 변경</button><button id="chat-delete" type="button" class="danger" disabled>대화 삭제</button><button id="chat-reload" type="button" class="secondary">목록 갱신</button></div></div>
 <p id="chat-storage" class="chat-status" role="status"></p><div class="actions"><button id="chat-save" type="button" class="secondary" hidden>저장 재시도</button><button id="chat-discard" type="button" class="danger" hidden>미저장 대화 버리기</button></div>
 <div class="chat-settings"><label>추론 토큰<input id="chat-token" type="password" autocomplete="off" placeholder="KIKI_API_TOKEN"></label><label>실행 모델<select id="chat-model"><option value="">모델 실행 대기</option></select></label><label>최대 생성 토큰<input id="chat-max" type="number" min="1" max="32768" value="256" required form="chat-form"></label></div>

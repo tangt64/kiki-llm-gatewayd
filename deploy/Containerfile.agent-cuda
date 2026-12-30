@@ -1,0 +1,8 @@
+FROM docker.io/library/debian:trixie-slim
+LABEL org.opencontainers.image.licenses="Apache-2.0" org.opencontainers.image.source="https://github.com/tangt64/kiki-llm-gatewayd" org.opencontainers.image.description="KIKI CUDA driver observer for a shared native inference server"
+COPY LICENSE LICENSE-Go.txt THIRD_PARTY_NOTICES.md /opt/kiki/
+COPY --chmod=0755 kiki-agent cuda-probe /opt/kiki/
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
+USER 10001:10001
+HEALTHCHECK --interval=10s --timeout=3s --retries=3 CMD ["/opt/kiki/kiki-agent","cuda-observe","health"]
+ENTRYPOINT ["/opt/kiki/kiki-agent","cuda-observe"]

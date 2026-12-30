@@ -14,7 +14,7 @@ import (
 //go:embed web/*
 var webAssets embed.FS
 
-func registerUI(mux *http.ServeMux, token string, models, cache, chats, local bool) {
+func registerUI(mux *http.ServeMux, token string, models, cache, chats, local, shared bool) {
 	mux.HandleFunc("GET /draft", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/", http.StatusFound) })
 	for route, asset := range map[string]string{
 		"GET /{$}":                     "index.html",
@@ -45,7 +45,7 @@ func registerUI(mux *http.ServeMux, token string, models, cache, chats, local bo
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
-		control.JSON(w, http.StatusOK, map[string]bool{"models": models, "cache": cache, "chats": chats})
+		control.JSON(w, http.StatusOK, map[string]bool{"models": models, "cache": cache, "chats": chats, "shared": shared})
 	})
 }
 
@@ -67,7 +67,7 @@ func localUI(next http.Handler, addr, admin, inference string) http.Handler {
 			switch {
 			case path == "/v1/chat/completions" && r.Method == "POST":
 				r.Header.Set("Authorization", "Bearer "+inference)
-			case path == "/internal/ui/benchmark", path == "/internal/ui/worker-cache", path == "/internal/ui/files", path == "/internal/ui/config", path == "/internal/ui/events", path == "/internal/workers", path == "/internal/groups",
+			case path == "/internal/ui/shared", path == "/internal/ui/benchmark", path == "/internal/ui/worker-cache", path == "/internal/ui/files", path == "/internal/ui/config", path == "/internal/ui/events", path == "/internal/workers", path == "/internal/groups",
 				path == "/internal/enrollment", path == "/internal/runtimes", path == "/internal/nodes", path == "/internal/nodes/control", path == "/internal/models", strings.HasPrefix(path, "/internal/models/"),
 				path == "/internal/cache", strings.HasPrefix(path, "/internal/cache/"),
 				strings.HasPrefix(path, "/internal/chat/"):

@@ -1,7 +1,33 @@
-# KIKI LLM Gateway v0.20.0-beta.6
+# KIKI LLM Gateway v0.20.0-beta.7
 한국어 · [English](BETA.en.md)
 
-**로컬 평가용 공개 베타**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
+**로컬 평가용 개발판**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
+
+## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (로컬 검증)
+
+Windows에서 실행 중인 `Qwen3-8B` 한 개를 KIKI의 로컬 UI와 API에서 공유한다. Podman의 `kiki-agent-cuda`는 GPU와 VRAM만 관찰한다. 이 이미지에는 llama.cpp와 모델 가중치가 없으며, 추론 서버의 레이어를 변경하지 않는다.
+
+**공유 서버 전용 절차**다. 아래 beta.6의 전체 Compose, bootstrap, 런타임 빌드 절차와 혼용하지 않는다. 직접 빌드할 때는 `PREFIX=localhost`를 사용한다. 공개 이미지 사용 시 `image-evidence.zip` 안의 `roles.txt`에서 `agent-cuda` 행의 세 번째 필드(다이제스트 참조)를 검증한 뒤 아래 빌드 명령과 로컬 이미지 지정 대신 `KIKI_CUDA_IMAGE`에 해당 참조를 설정한다.
+
+Windows에서 기존 서버의 `http://127.0.0.1:19326/health`와 `/v1/models`가 준비되어 있어야 한다. PowerShell 7.4 이상에서 저장소 루트를 기준으로 실행한다. Windows 배포 압축을 사용한다면 압축을 푼 폴더에서 `./start_shared.ps1`을 실행한다. 스크립트는 게이트웨이만 시작한다.
+
+```powershell
+go build -o bin/kiki-gatewayd.exe ./cmd/kiki-gatewayd
+./scripts/start_shared.ps1 -Gateway ./bin/kiki-gatewayd.exe
+```
+
+[채팅 UI](http://127.0.0.1:19327/#/chat)는 이 PC에서만 사용한다. 루프백 UI를 외부에 프록시하지 않는다. GPU 상태를 추가하려면 WSL의 같은 체크아웃에서 실행한다. Linux amd64, Go, C 컴파일러, Podman, podman-compose와 WSL NVIDIA 드라이버가 필요하다. Go 라이선스가 배포판 경로에 없으면 `GO_LICENSE`에 Go LICENSE 파일 경로를 지정한다.
+
+```bash
+export PREFIX=localhost TAG=v0.20.0-beta.7
+export KIKI_UID=$(id -u) KIKI_GID=$(id -g) KIKI_REPORT_DIR="$PWD/bin/cuda-report"
+mkdir -p "$KIKI_REPORT_DIR"
+bash deploy/build-cuda-agent.sh
+export KIKI_CUDA_IMAGE="localhost/kiki-agent-cuda:$TAG"
+podman-compose -p kikicuda7 -f deploy/compose.cuda-agent.yaml up -d
+```
+
+관찰 전용 디렉터리만 공유한다. Windows의 `-Report` 경로는 위 디렉터리의 `cuda.json`을 가리켜야 한다. 장치가 보이더라도 실제 추론 백엔드는 공용 서버가 결정한다. 이 절차에서는 기존 서버, 터널, 인증 설정을 유지한다.
 
 ## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 
