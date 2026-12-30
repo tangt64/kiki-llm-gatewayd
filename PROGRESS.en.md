@@ -2,7 +2,21 @@
 
 [한국어](PROGRESS.md) · **English**
 
-## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
+
+### 2026-12-30 · Release verification
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882000) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882271)
+
+Both forges tagged commit `9f9be65`. Go tests, vet, JavaScript syntax checks, archive checks and Compose validation passed. Workflows skipped the stages that would start additional inference servers. We checked health and the Qwen3-8B listing on the existing Windows server. WSL remained running.
+
+- We signed five Linux amd64 GHCR digests with Cosign and generated an SPDX 2.3 attestation for each. CI verified the tag workflow certificate identity and OIDC issuer.
+- Anonymous downloads covered manifests, configurations, signatures, attestations and 19 distinct layers (134,456,033 bytes). We matched each digest and SBOM, and verified the SHA-256 of each layer.
+- The established public key verified four detached signatures covering the Windows and Linux packages, release.json and SHA256SUMS. All 17 anonymous downloads from each forge matched the originals byte for byte.
+
+### Pre-release local trials
 
 The Qwen3-8B Q4_K_M file has 36 repeating layers. The existing Windows llama.cpp b9354 server used Vulkan on the RTX 3070 and loaded no CUDA module. Its startup log omitted the layer split, so per-device counts and output placement remain unknown.
 

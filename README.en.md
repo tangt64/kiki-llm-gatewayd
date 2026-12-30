@@ -6,11 +6,11 @@
 
 **v0.20.0-beta.2** · [Single-use enrollment and TLS 1.3 setup](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.en.md). Issue and revoke grants and inspect encrypted connections in Workers.
 
-Signed Windows and Linux downloads · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.7)
+Signed Windows and Linux downloads · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8)
 
 **v0.20.0-beta.1** · [Local beta quick start](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.1/BETA.en.md) — Windows and Linux x86-64 builds for evaluation. [Download the first public beta](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.1)
 
-[Apache-2.0](LICENSE) · [GitHub Actions](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52743815342) · [Signing key](beta-public.pem)
+[Apache-2.0](LICENSE) · [GitHub Actions](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882271) · [Signing key](beta-public.pem)
 
 SHA-256 (beta-public.pem) `056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709`
 
@@ -22,9 +22,11 @@ KIKI LLM Gateway lets you run a GGUF language model across the CPUs and GPUs you
 
 [Quick start](#quick-start) · [Model placement](#model-placement) · [Scaling](#queues-and-autoscaling) · [Test results](#test-results) · [Mobile screenshot](docs/measurements/2026-12-26-gateway-mobile.png)
 
-## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
 
 The Qwen3-8B Q4_K_M file has 36 repeating layers. The existing Windows llama.cpp b9354 server used Vulkan on the RTX 3070 and loaded no CUDA module. Its startup log omitted the layer split, so per-device counts and output placement remain unknown. [Setup](BETA.en.md) · [Recovery results](PROGRESS.en.md)
+
+Five signed GHCR images and their SPDX 2.3 SBOMs are available. [Image tags and digests](docs/releases/v0.20.0-beta.8/roles.txt)
 
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 

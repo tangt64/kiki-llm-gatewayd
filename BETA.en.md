@@ -1,9 +1,17 @@
 # KIKI LLM Gateway v0.20.0-beta.8
 [한국어](BETA.md) · English
 
-This evaluation beta runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
+This public evaluation beta runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
 
-## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)
+
+Download both archives, four detached signatures, `beta-public.pem`, `release.json` and `SHA256SUMS` into one directory. Verify from the source root with Python 3 and OpenSSL.
+
+```bash
+python3 scripts/verify_release.py /path/to/downloads 056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709
+```
 
 For the existing Windows server, check `/health` and `/v1/models` at `http://127.0.0.1:19326` first. Use PowerShell 7.4 or later and choose one launch method. With the verified Windows archive, run the following from the extracted directory. Replace the sample paths with the server’s actual startup log and GGUF. This starts only the gateway. Do not run the full Compose stack for shared mode.
 
@@ -21,6 +29,25 @@ go build -o bin/kiki-beta8.exe ./cmd/kiki-gatewayd
 [Layer view](http://127.0.0.1:19328/#/layers) · [Chat](http://127.0.0.1:19328/#/chat). Both `-ServerLog` and `-GGUF` are optional. Use a dedicated log created within five seconds of the current process start. The log must identify the same model path and listener, successful loading and actual offload. If detail is missing, enable detailed logging at the next scheduled server start. Leave the running server intact. The CUDA observer container is optional for card-wide memory readings.
 
 To exercise the real Qwen3-8B connection path, run `python scripts/test_shared_recovery.py ./bin/kiki-beta8.exe`. It creates only a temporary gateway and loopback relay and makes two successful inference requests.
+
+### Optional CUDA observer
+
+For card-wide memory, use the same checkout as Windows and download `images.txt` from the release into the source root. These commands verify all five signatures and attestations and start only the observer. If an observer is already running, pass its existing `cuda.json` path to `-Report` on Windows.
+
+```bash
+set -euo pipefail
+identity=https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.8
+opts=(--certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com)
+export KIKI_CUDA_IMAGE=ghcr.io/tangt64/kiki-agent-cuda@sha256:516e9db6027138ca7fd18b90e8b641ab226a0b88f419d065bb6fb160c80d5b66
+grep -Fxq "$KIKI_CUDA_IMAGE" images.txt
+while read -r ref; do
+  cosign verify "${opts[@]}" "$ref"
+  cosign verify-attestation "${opts[@]}" --type spdxjson "$ref"
+done < images.txt
+export KIKI_UID=$(id -u) KIKI_GID=$(id -g) KIKI_REPORT_DIR="$PWD/bin/cuda-report"
+mkdir -p "$KIKI_REPORT_DIR"
+podman-compose -p kikicuda8 -f deploy/compose.cuda-agent.yaml up -d
+```
 
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 

@@ -1,9 +1,17 @@
 # KIKI LLM Gateway v0.20.0-beta.8
 한국어 · [English](BETA.en.md)
 
-**로컬 평가용 베타**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
+**로컬 평가용 공개 베타**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
 
-## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (공개 베타)
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)
+
+두 압축 파일, 분리 서명 4개, `beta-public.pem`, `release.json`, `SHA256SUMS`를 같은 폴더에 내려받는다. 소스 루트에서 Python 3와 OpenSSL로 검증한다.
+
+```bash
+python3 scripts/verify_release.py /path/to/downloads 056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709
+```
 
 기존 Windows 서버 `http://127.0.0.1:19326`의 `/health`와 `/v1/models`에서 Qwen3-8B를 먼저 확인한다. PowerShell 7.4 이상에서 한 가지 실행 방법만 선택한다. Windows 배포 파일을 검증하고 압축을 푼 폴더에서 다음 명령을 실행한다. 예시 경로를 현재 서버의 시작 로그와 GGUF 경로로 바꾼다. 게이트웨이만 시작하며 공유 모드에서는 전체 Compose 스택을 실행하지 않는다.
 
@@ -21,6 +29,25 @@ go build -o bin/kiki-beta8.exe ./cmd/kiki-gatewayd
 [레이어 배치](http://127.0.0.1:19328/#/layers) · [채팅](http://127.0.0.1:19328/#/chat). `-ServerLog`와 `-GGUF`는 선택 사항이다. 시작 로그는 현재 프로세스 시작 시각과 5초 이내에 생성된 전용 파일이어야 한다. 로그에 모델 경로와 리스너, 적재 완료 및 오프로드 기록이 있어야 배치를 확인할 수 있다. 상세 기록이 없다면 다음 예정된 서버 시작 때 상세 로그를 남긴다. 운영 중인 서버를 재시작할 필요는 없다. CUDA 관찰 컨테이너는 장치 전체 메모리를 표시할 때만 선택적으로 사용한다.
 
 실제 Qwen3-8B로 시험 경로의 연결 장애를 재현하려면 `python scripts/test_shared_recovery.py ./bin/kiki-beta8.exe`를 실행한다. 임시 게이트웨이와 루프백 중계만 생성하며 정상 추론 두 건을 실행한다.
+
+### 선택 사항 · CUDA 관찰 Agent
+
+카드 전체 메모리도 표시하려면 Windows와 같은 체크아웃에서 다음 명령을 사용한다. 먼저 릴리즈의 `images.txt`를 소스 루트에 내려받는다. 다섯 서명과 증명서를 확인하고 관찰 컨테이너만 시작한다. 이미 관찰 Agent가 있다면 기존 `cuda.json` 경로를 Windows의 `-Report`에 지정한다.
+
+```bash
+set -euo pipefail
+identity=https://github.com/tangt64/kiki-llm-gatewayd/.github/workflows/images.yml@refs/tags/v0.20.0-beta.8
+opts=(--certificate-identity "$identity" --certificate-oidc-issuer https://token.actions.githubusercontent.com)
+export KIKI_CUDA_IMAGE=ghcr.io/tangt64/kiki-agent-cuda@sha256:516e9db6027138ca7fd18b90e8b641ab226a0b88f419d065bb6fb160c80d5b66
+grep -Fxq "$KIKI_CUDA_IMAGE" images.txt
+while read -r ref; do
+  cosign verify "${opts[@]}" "$ref"
+  cosign verify-attestation "${opts[@]}" --type spdxjson "$ref"
+done < images.txt
+export KIKI_UID=$(id -u) KIKI_GID=$(id -g) KIKI_REPORT_DIR="$PWD/bin/cuda-report"
+mkdir -p "$KIKI_REPORT_DIR"
+podman-compose -p kikicuda8 -f deploy/compose.cuda-agent.yaml up -d
+```
 
 ## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 

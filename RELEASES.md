@@ -4,9 +4,21 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
-## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (로컬 검증)
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (공개 베타)
 
-공개 전 개발판이다. Windows 공유 서버의 GPU 백엔드, CUDA 사용 근거, 프로세스 메모리, 로그 기반 레이어 배치를 UI에 추가했다. [실제 시험](PROGRESS.md) Qwen3-8B Q4_K_M은 반복 레이어 36개를 가진다. 기존 Windows llama.cpp b9354 서버는 RTX 3070에서 Vulkan을 사용했고 CUDA 모듈은 로드하지 않았다. 현재 시작 로그에 레이어 분할 기록이 없어 CPU·GPU별 층수와 출력층은 미확인이다.
+2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)
+
+Windows 공유 서버의 GPU 백엔드, CUDA 사용 근거, 프로세스 메모리, 로그 기반 레이어 배치를 UI에 추가했다. [실제 시험](PROGRESS.md)에서 Qwen3-8B Q4_K_M의 반복 레이어 36개를 확인했다. 기존 Windows llama.cpp b9354 서버는 RTX 3070에서 Vulkan을 사용했고 CUDA 모듈은 로드하지 않았다. 현재 시작 로그에 레이어 분할 기록이 없어 CPU·GPU별 층수와 출력층은 미확인이다.
+
+| GHCR · Linux amd64 | SPDX 2.3 |
+|---|---|
+| `ghcr.io/tangt64/kiki-gateway:v0.20.0-beta.8` | `gateway.spdx.json` |
+| `ghcr.io/tangt64/kiki-coordinator:v0.20.0-beta.8` | `coordinator.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent:v0.20.0-beta.8` | `agent.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent-cuda:v0.20.0-beta.8` | `agent-cuda.spdx.json` |
+| `ghcr.io/tangt64/kiki-demo:v0.20.0-beta.8` | `demo.spdx.json` |
+
+두 릴리즈에 각각 17개 파일을 첨부했다. Windows 압축에는 `start_shared.ps1`이 들어 있다. CUDA Agent는 관찰 전용이다. [Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882000) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882271)
 
 ## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 

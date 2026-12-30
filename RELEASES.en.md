@@ -4,9 +4,21 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
-## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (local validation)
+## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
 
-Development build. The UI now reports the shared Windows server’s GPU backend, CUDA evidence, process memory and log-based placement. [Test record](PROGRESS.en.md) The Qwen3-8B Q4_K_M file has 36 repeating layers. The existing Windows llama.cpp b9354 server used Vulkan on the RTX 3070 and loaded no CUDA module. Its startup log omitted the layer split, so per-device counts and output placement remain unknown.
+2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)
+
+The UI now reports the shared Windows server’s GPU backend, CUDA evidence, process memory and log-based placement. The [local trial](PROGRESS.en.md) confirmed 36 repeating layers in the Qwen3-8B Q4_K_M file. The existing Windows llama.cpp b9354 server used Vulkan on the RTX 3070 and loaded no CUDA module. Its startup log omitted the layer split, so per-device counts and output placement remain unknown.
+
+| GHCR · Linux amd64 | SPDX 2.3 |
+|---|---|
+| `ghcr.io/tangt64/kiki-gateway:v0.20.0-beta.8` | `gateway.spdx.json` |
+| `ghcr.io/tangt64/kiki-coordinator:v0.20.0-beta.8` | `coordinator.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent:v0.20.0-beta.8` | `agent.spdx.json` |
+| `ghcr.io/tangt64/kiki-agent-cuda:v0.20.0-beta.8` | `agent-cuda.spdx.json` |
+| `ghcr.io/tangt64/kiki-demo:v0.20.0-beta.8` | `demo.spdx.json` |
+
+Each release has 17 attachments. The Windows archive includes `start_shared.ps1`. The CUDA agent observes devices only. [Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882000) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882271)
 
 ## v0.20.0-beta.7 · Shared Windows server and CUDA agent (public beta)
 

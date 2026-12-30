@@ -2,11 +2,13 @@
 
 **한국어** · [English](ARCHITECTURE.en.md)
 
-## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (로컬 검증)
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (공개 베타)
 
 `-shared-inspect`는 Windows 루프백 리스너의 소유 PID, 시작 시각, 로드된 ggml 모듈과 프로세스별 GPU 카운터를 확인한다. `GET /internal/ui/shared`의 `placement`는 관찰 시각, 전용·공유 메모리, CPU와 GPU 엔진 시간 차이를 제공한다. PID나 시작 시각이 바뀌면 이전 구간을 재사용하지 않는다. 30초 넘은 표본과 오프라인 상태는 제외한다.
 
 관리자가 지정한 GGUF만 읽고 `/props`의 모델 경로와 대조한다. 시작 로그의 첫 512 KiB까지만 읽어 같은 실행의 적재 완료와 리스너를 확인한다. 반복층 수와 출력층을 분리하고, 개별 장치 배정이 모두 기록된 경우에만 번호별 지도를 표시한다. GPU 메모리나 단순 모듈 로드로 레이어 수를 추정하지 않는다. 프로세스 메모리 내용, 원본 로그, 모델 경로는 UI에 전송하지 않는다.
+
+서버의 백엔드와 레이어 정보는 Windows 게이트웨이가 수집한다. 컨테이너 `kiki-agent-cuda`는 선택 사항이며 카드 전체의 VRAM만 별도로 보고한다. 공유 모드에서 다른 이미지 4개를 함께 기동할 필요는 없다. [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt)
 
 ## v0.20.0-beta.7 · Windows 공유 서버와 CUDA Agent (공개 베타)
 

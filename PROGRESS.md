@@ -2,7 +2,21 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
-## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (로컬 검증)
+## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (공개 베타)
+
+### 2026-12-30 · 배포 검증
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882000) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52767882271)
+
+GitHub와 Gitea에 동일한 커밋 `9f9be65`를 태그했다. Go 테스트와 vet, JavaScript 구문 검사, 네이티브 압축 및 Compose 설정 검사를 통과했다. 추가 모델 서버를 실행하는 워크플로 단계는 건너뛰었다. 기존 Windows 공유 서버의 상태와 Qwen3-8B 모델 목록을 확인했다. WSL은 재시작하지 않았다.
+
+- GHCR의 Linux amd64 이미지 5종에 Cosign으로 서명하고 각각 SPDX 2.3 증명서를 생성했다. CI에서 태그 워크플로 인증서와 OIDC 발급자를 지정해 검증했다.
+- 익명으로 매니페스트, 이미지 구성, 서명, 증명서 및 중복을 제외한 레이어 19개(134,456,033바이트)를 내려받았다. 각 다이제스트와 SBOM을 대조하고 레이어의 SHA-256을 검증했다.
+- 기존 공개 키로 Windows·Linux 패키지, release.json, SHA256SUMS의 분리 서명 4개를 확인했다. GitHub와 Gitea에서 각각 첨부 파일 17개를 익명으로 다시 내려받아 원본과 바이트 단위로 비교했다.
+
+### 공개 전 로컬 시험
 
 Qwen3-8B Q4_K_M은 반복 레이어 36개를 가진다. 기존 Windows llama.cpp b9354 서버는 RTX 3070에서 Vulkan을 사용했고 CUDA 모듈은 로드하지 않았다. 현재 시작 로그에 레이어 분할 기록이 없어 CPU·GPU별 층수와 출력층은 미확인이다.
 
