@@ -1,0 +1,4 @@
+ghcr.io/tangt64/kiki-gateway@sha256:9effdcc0a6b0fe1800f630813965efb28b0ab4be07483b5b83039f41121c1530
+ghcr.io/tangt64/kiki-coordinator@sha256:105daa9d6fc5ee7a3e837ecd99dbcdc5917301d669f7a80dcbed24a4c4c69937
+ghcr.io/tangt64/kiki-agent@sha256:90b888c1f035c84eacd9215daeedac595a8ff78723a7c1d4ab0f27c34c3e93da
+ghcr.io/tangt64/kiki-demo@sha256:968e03c1c7a8250a72793778f9acfdbe4789b7c30206bce721007603d15668ea

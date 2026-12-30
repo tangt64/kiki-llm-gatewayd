@@ -4,7 +4,11 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
-## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
+
+2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [images.txt](docs/releases/v0.20.0-beta.6/images.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.6/SHA256SUMS)
+
+GHCR의 Gateway, Coordinator, Agent, Demo는 Linux amd64 CPU 이미지다. RTX 3070 실측에는 별도로 빌드한 CUDA Agent를 사용했다. 이미지 4종의 Cosign 서명과 SPDX 증명서를 검증했다. 공식 이미지로 주 Agent를 중지한 뒤 대기 노드에서 첫 답변까지 1.787초 걸렸다. [장애 4종 실측](PROGRESS.md)
 
 WSL 컨테이너에서 드라이버 측정 도구를 찾지 못해 가용 VRAM을 과대평가하던 문제를 수정했다. 같은 GPU UUID는 게이트웨이 내에서 중복 예약할 수 없다. [Qwen3-8B 시험](PROGRESS.md)에서 CPU 26층, GPU 10층과 출력층을 자동 배치하고 예약 해제를 확인했다.
 
@@ -12,7 +16,7 @@ WSL 컨테이너에서 드라이버 측정 도구를 찾지 못해 가용 VRAM�
 
 관리 API와 Web UI에 대기 노드 사전 복제를 추가했다. 원격 GPU 복구 시 초기 워밍업을 생략하는 경로를 추가했다. [RTX 3070 실측](PROGRESS.md)에서 첫 답변까지 CUDA 워커 중단 후 19.897초, llama-server 중단 후 10.758초 걸렸다(각 1회).
 
-Rocky-9 WSL의 단일 물리 호스트에서 루트리스 Podman CPU Agent 2개, llama.cpp b9400, stories15M(98,357,920바이트)으로 검증했다. 두 Agent 모두 Gateway 모델 디렉터리를 마운트하지 않았다. pod-cpu 중지 후 backup으로 Coordinator가 이동해 2초 만에 게스트 HTTPS 답변을 받았다. backup의 llama-server 강제 종료 후 답변까지 3초였다. 각각 1회, 조회 대기 포함이다. backup 최초 복제는 640.7ms, 캐시 재사용 준비는 0.260ms였다. 이 두 수치에는 모델 적재와 생성 시간이 포함되지 않는다. 양쪽 볼륨을 각각 sha256sum으로 검사해 원본과 일치했다. Go 전체 테스트, vet, 대상 패키지 경쟁 조건 검사를 통과했다. 이 stories15M 시험의 범위는 동일 호스트 CPU 복구였다.
+공개 전 로컬 빌드는 Rocky-9 WSL의 단일 물리 호스트에서 루트리스 Podman CPU Agent 2개, llama.cpp b9400, stories15M(98,357,920바이트)으로 검증했다. 두 Agent 모두 Gateway 모델 디렉터리를 마운트하지 않았다. pod-cpu 중지 후 backup으로 Coordinator가 이동해 2초 만에 게스트 HTTPS 답변을 받았다. backup의 llama-server 강제 종료 후 답변까지 3초였다. 각각 1회, 조회 대기 포함이다. backup 최초 복제는 640.7ms, 캐시 재사용 준비는 0.260ms였다. 이 두 수치에는 모델 적재와 생성 시간이 포함되지 않는다. 양쪽 볼륨을 각각 sha256sum으로 검사해 원본과 일치했다. Go 전체 테스트, vet, 대상 패키지 경쟁 조건 검사를 통과했다. 이 stories15M 시험의 범위는 동일 호스트 CPU 복구였다.
 
 ## v0.20.0-beta.5 · 워커 노드 Coordinator (로컬 빌드)
 

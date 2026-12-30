@@ -2,8 +2,9 @@
 
 [한국어](TODO.md) · **English**
 
-## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 
+- [x] Publish four GHCR images, verify Cosign and SPDX, run Podman inference and four recovery trials, and compare all 15 public downloads on each forge. [Results](PROGRESS.en.md)
 - [x] On-demand TLS replication, verified cache reuse and recovery on two CPU containers.
 - [x] Prefetch Qwen3-8B on demand, verify cache reuse and test CPU coordinator recovery.
 - [x] Compare beta.5 and beta.6 readiness and first complete response with the same RTX 3070, model, split and request.

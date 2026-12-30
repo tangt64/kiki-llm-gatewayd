@@ -1,11 +1,15 @@
 # KIKI LLM Gateway v0.20.0-beta.6
 [한국어](BETA.md) · English
 
-This local evaluation candidate runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
+This public beta for local evaluation runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
 
-## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
 
-The official Linux amd64 images are CPU builds. Compose starts Gateway, Agent and Demo. The Agent hosts the coordinator by default. For a dedicated Coordinator container, enable the sidecar profile and set KIKI_REMOTE_COORDINATOR to 0 on the gateway before starting. Use only trusted agents. Never publish credentials, models or the IPC volume.
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [images.txt](docs/releases/v0.20.0-beta.6/images.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.6/SHA256SUMS)
+
+Both releases include signature verification records and SBOMs in `image-evidence.zip`. The packaging tool uses `local-preview` in the signed `release.json` for evaluation builds.
+
+The official Linux amd64 images are CPU builds. Compose starts Gateway, Agent and Demo. The Agent hosts the coordinator by default. Use only trusted agents. Never publish credentials, models or the IPC volume.
 
 From the beta.6 checkout, download images.txt from this release and verify each digest with Cosign before running bootstrap. Use a fresh private directory, a verified stories15M GGUF and the same local registry for pull and Compose.
 
@@ -28,13 +32,19 @@ install -m 644 /path/to/stories15M.gguf "$work/models/demo.gguf"
 (cd "$work" && bash bootstrap.sh)
 ```
 
+For the dedicated sidecar, edit the copied files before running bootstrap. Set `KIKI_REMOTE_COORDINATOR` to `"0"`, remove `profiles: [sidecar]` in compose.yaml and change `up -d agent` to `up -d coordinator agent` in bootstrap.sh. This starts the coordinator before model placement. To verify the native archives, put the release attachments in one directory and run the following from the source checkout with Python 3 and OpenSSL.
+
+```bash
+python3 scripts/verify_release.py /path/to/downloads 056F8190FDB07BA226A6AC8C8CAF5A52C600574D669A59A3C8288C3C6219E709
+```
+
 For a CUDA agent on WSL, expose `/dev/dxg` and mount `/usr/lib/wsl` read-only as shown in the [Compose override](deploy/compose.wsl.yaml). Upgrade the gateway, agent and bundled worker together. Workers show driver and runtime free MiB. Models show the placement budget and reservation. If the driver probe fails, check `/usr/lib/wsl/lib/nvidia-smi --query-gpu=uuid,name,memory.total,memory.free --format=csv` inside the agent container.
 
 The selected agent fetches missing GGUF files from the gateway over the enrolled TLS session. Operators can also prefetch the file to a specific standby from the Models page. Co-located workers use their agent-managed loopback RPC endpoints.
 
 In **Models → 대기 노드 사전 복제**, select a trusted node and enter the GGUF filename on the gateway. Alternatively, send `{"file":"qwen.gguf","host":"standby-cpu"}` to the admin endpoint `POST /internal/models/prefetch`. A response with `cached:true` means the node verified an existing file and skipped transfer. Elapsed time includes hashing the source again. A concurrent prefetch returns 409. Update the agent to the same build. Unused files may be evicted and fetched again at placement.
 
-Build the gateway and agents together from this checkout with bash deploy/images.sh. Use PREFIX=localhost for bootstrap. Put models/demo.gguf on the gateway only. Give each agent its own identity and cache volume. The model must fit the agent quota and disk headroom. Monitor the Models card for the coordinator host and the node cache for the digest. Optional trusted read-only files in /models remain supported. Only use this mode with trusted agents authorized to receive model weights.
+For optional local builds, run `bash deploy/images.sh` to build the gateway and agents together and set `PREFIX=localhost` during bootstrap. Put models/demo.gguf on the gateway only. Give each agent its own identity and cache volume. The model must fit the agent quota and disk headroom. Monitor the Models card for the coordinator host and the node cache for the digest. Optional trusted read-only files in /models remain supported. Only use this mode with trusted agents authorized to receive model weights.
 
 The [RTX 3070 trial](PROGRESS.en.md) used a CUDA-enabled agent with GPU passthrough. Check available VRAM on the host as well as in the worker before testing.
 

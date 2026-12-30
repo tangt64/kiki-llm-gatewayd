@@ -2,7 +2,9 @@
 
 [한국어](ARCHITECTURE.md) · **English**
 
-## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
+
+The four GHCR images for Gateway, Coordinator, Agent and Demo are Linux amd64 CPU builds. RTX 3070 tests used a separately built CUDA agent. Compose defaults to an agent-hosted coordinator. In sidecar mode the gateway uses the shared IPC volume to reach the network-isolated coordinator container. [Recovery measurements for both configurations](PROGRESS.en.md)
 
 ### GPU memory and reservations
 

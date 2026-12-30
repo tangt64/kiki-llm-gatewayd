@@ -2,7 +2,26 @@
 
 [한국어](PROGRESS.md) · **English**
 
-## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
+
+### 2026-12-30 · Published image validation and recovery
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [images.txt](docs/releases/v0.20.0-beta.6/images.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.6/SHA256SUMS)
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52718915615) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52718914969)
+
+Tag commit `458affa` passed Go tests, vet, JS syntax checks, Linux and Podman CPU inference, TLS enrollment, certificate rotation and RPC inference. We pulled all four GHCR images with an empty auth file and matched the running container digests to signatures and attestations verified by Cosign in CI. All four attached SPDX documents matched the attested contents. We verified four detached signatures covering the Windows and Linux amd64 archives, release.json and SHA256SUMS. We published bilingual notes on GitHub and Gitea and anonymously downloaded all 15 attachments from each, matching the originals byte for byte.
+
+We deployed two fresh rootless Podman 5.8.2 stacks on one Rocky-9 WSL host. One ran the coordinator on the agent and the other used a dedicated container. Both answered HTTPS `/ask` requests using stories15M (98,357,920 bytes) and rejected unauthenticated calls with 401. Standby prefetch took 683 ms and rechecking the same cached SHA-256 took 63 ms.
+
+| Fault | Ready | HTTP 200 with answer |
+|---|---:|---:|
+| Agent llama-server SIGKILL | 1.830 s | 2.037 s |
+| CPU worker SIGKILL | 9.649 s | 9.875 s |
+| Sidecar llama-server SIGKILL | 3.116 s | 3.377 s |
+| Primary agent stop → prefetched backup | 1.436 s | 1.787 s |
+
+Each row measures one trial from the fault command, including polling. We required ready status and a higher recovery count or a switch to the backup before sending a new request. These trials do not measure in-flight continuity or physical LAN performance. WSL remained running. The four GHCR images for Gateway, Coordinator, Agent and Demo are Linux amd64 CPU builds. RTX 3070 tests used a separately built CUDA agent.
 
 ### 2026-12-30 · RTX 3070 VRAM and automatic reservations
 

@@ -2,8 +2,9 @@
 
 **한국어** · [English](TODO.en.md)
 
-## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
 
+- [x] GHCR 이미지 4종 공개, Cosign 및 SPDX 검증, Podman 추론·장애 복구 4종 시험, GitHub·Gitea 공개 파일 각 15개 대조. [결과](PROGRESS.md)
 - [x] TLS 자동 복제, 검증 캐시 재사용 및 CPU 컨테이너 두 개를 통한 복구.
 - [x] Qwen3-8B 대기 노드 사전 복제, 캐시 재사용과 CPU Coordinator 복구 검증.
 - [x] RTX 3070에서 같은 모델·분할·요청으로 beta.5와 beta.6의 준비 및 첫 답변 완료 시간 비교.

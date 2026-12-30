@@ -2,7 +2,26 @@
 
 **한국어** · [English](PROGRESS.en.md)
 
-## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
+
+### 2026-12-30 · 공식 이미지 배포와 복구 검증
+
+[GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [images.txt](docs/releases/v0.20.0-beta.6/images.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.6/SHA256SUMS)
+
+[Cosign + SPDX](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52718915615) · [Windows / Linux](https://github.com/tangt64/kiki-llm-gatewayd/actions/runs/52718914969)
+
+태그 커밋 `458affa`에서 Go 테스트와 vet, JS 구문 검사, Linux·Podman CPU 추론, TLS 가입·인증서 갱신과 RPC 추론을 통과했다. GHCR 이미지 4종을 빈 인증 파일로 내려받았다. 실행 중인 컨테이너의 다이제스트를 CI에서 Cosign으로 검증한 서명 및 증명서와 대조했다. 첨부한 SPDX JSON 4개도 증명서의 내용과 일치했다. Windows·Linux amd64 패키지와 release.json, SHA256SUMS의 서명 4건을 검증했다. GitHub와 Gitea에 한영 노트를 공개하고 각각 첨부 파일 15개를 익명으로 다시 받아 원본과 바이트 단위로 비교했다.
+
+Rocky-9 WSL의 단일 호스트에서 루트리스 Podman 5.8.2로 새 스택 두 개를 배포했다. 기본 구성은 Agent에 Coordinator를 두고 별도 구성은 전용 컨테이너를 사용했다. 두 구성 모두 stories15M(98,357,920바이트)으로 HTTPS `/ask` 요청에 답했고 인증 없는 요청은 401을 반환했다. 대기 노드 사전 복제는 683ms, 같은 SHA-256의 캐시 재확인은 63ms였다.
+
+| 장애 | 준비 | HTTPS 답변 완료 |
+|---|---:|---:|
+| Agent llama-server SIGKILL | 1.830 s | 2.037 s |
+| CPU worker SIGKILL | 9.649 s | 9.875 s |
+| Sidecar llama-server SIGKILL | 3.116 s | 3.377 s |
+| 주 Agent 중지 → 사전 복제한 대기 노드 | 1.436 s | 1.787 s |
+
+각 1회, 장애 명령부터 상태 조회 대기를 포함해 측정했다. 복구 횟수 증가 또는 대상 노드 전환과 ready 상태를 확인한 후 새 요청의 답변을 측정했다. 진행 중인 요청의 연속성이나 물리 LAN 성능은 측정하지 않았다. WSL은 재시작하지 않았다. GHCR의 Gateway, Coordinator, Agent, Demo는 Linux amd64 CPU 이미지다. RTX 3070 실측에는 별도로 빌드한 CUDA Agent를 사용했다.
 
 ### 2026-12-30 · RTX 3070 가용 VRAM과 자동 예약
 

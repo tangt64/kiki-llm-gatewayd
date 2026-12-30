@@ -2,7 +2,9 @@
 
 **한국어** · [English](ARCHITECTURE.en.md)
 
-## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (로컬 빌드)
+## v0.20.0-beta.6 · Coordinator 모델 자동 복제와 사전 복제 (공개 베타)
+
+GHCR의 Gateway, Coordinator, Agent, Demo는 Linux amd64 CPU 이미지다. RTX 3070 실측에는 별도로 빌드한 CUDA Agent를 사용했다. 기본 Compose 구성은 Agent에서 Coordinator를 실행한다. 별도 Coordinator를 사용하면 Gateway가 공유 IPC 볼륨으로 네트워크가 차단된 컨테이너와 통신한다. [두 구성의 복구 실측](PROGRESS.md)
 
 ### GPU 가용량과 예약
 

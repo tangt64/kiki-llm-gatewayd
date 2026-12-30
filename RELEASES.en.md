@@ -4,7 +4,11 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
-## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (local build)
+## v0.20.0-beta.6 · Coordinator replicas and standby prefetch (public beta)
+
+2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.6) · [images.txt](docs/releases/v0.20.0-beta.6/images.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.6/SHA256SUMS)
+
+The four GHCR images for Gateway, Coordinator, Agent and Demo are Linux amd64 CPU builds. RTX 3070 tests used a separately built CUDA agent. Cosign signatures and SPDX attestations passed verification for all four images. With the official builds, the standby answered 1.787 s after we stopped the primary agent. [Four recovery trials](PROGRESS.en.md)
 
 Fixed inflated free VRAM when WSL containers could not locate the driver utility. A gateway now reserves each GPU UUID at most once. The [Qwen3-8B test](PROGRESS.en.md) placed 26 layers on CPU and 10 plus output on GPU, then released both reservations.
 
@@ -12,7 +16,7 @@ The selected agent fetches missing GGUF files from the gateway over the enrolled
 
 Added targeted standby prefetch to the admin API and Web UI. A recovered remote GPU server skips the initial warmup. In the [RTX 3070 trials](PROGRESS.en.md), the first complete reply took 19.897 s after CUDA worker loss and 10.758 s after llama-server loss (one trial each).
 
-Rocky-9 WSL, one physical host, two rootless Podman CPU agents, llama.cpp b9400, stories15M (98,357,920 bytes). Neither agent mounted the gateway model directory. Stopping pod-cpu moved the coordinator to backup and yielded a completed guest HTTPS response in 2 s. Killing llama-server on backup yielded a completed response in 3 s. Single runs with polling. Cold copy on backup took 640.7 ms. Warm cache preparation took 0.260 ms, excluding server load and generation. Independent sha256sum matched the source on both volumes. Go tests, vet and targeted race tests passed. Not a GPU performance comparison or a physical LAN test.
+Earlier local build on Rocky-9 WSL, one physical host, two rootless Podman CPU agents, llama.cpp b9400, stories15M (98,357,920 bytes). Neither agent mounted the gateway model directory. Stopping pod-cpu moved the coordinator to backup and yielded a completed guest HTTPS response in 2 s. Killing llama-server on backup yielded a completed response in 3 s. Single runs with polling. Cold copy on backup took 640.7 ms. Warm cache preparation took 0.260 ms, excluding server load and generation. Independent sha256sum matched the source on both volumes. Go tests, vet and targeted race tests passed. Not a GPU performance comparison or a physical LAN test.
 
 ## v0.20.0-beta.5 · Worker-hosted coordinator (local build)
 
