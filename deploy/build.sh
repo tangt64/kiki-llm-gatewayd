@@ -13,7 +13,8 @@ if [[ -z ${KIKI_CONTEXT:-} ]]; then
  GOOS=linux CGO_ENABLED=0 go build -o "$ctx/" ./cmd/kiki-worker ./cmd/kiki-agent
 fi
 cp LICENSE THIRD_PARTY_NOTICES.md "$ctx/"
-cp "$(go env GOROOT)/LICENSE" "$ctx/LICENSE-Go.txt"
+license=$(bash deploy/go-license.sh)
+cp "$license" "$ctx/LICENSE-Go.txt"
 base=${KIKI_BASE:-$base}
 podman build --pull=missing --build-arg BASE="$base" -t "localhost/kiki-agent:0.20.0-beta.2-$mode" -f deploy/Containerfile "$ctx"
 podman image inspect "$base" --format '{{.Id}}'

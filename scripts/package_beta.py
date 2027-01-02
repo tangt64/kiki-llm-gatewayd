@@ -33,6 +33,25 @@ for target in ("windows", "linux"):
         launcher = dst / "start_shared.ps1"
         launcher.write_bytes(Path("scripts/start_shared.ps1").read_bytes())
         payload.append(launcher)
+    else:
+        version_file = dst / "podman-release.version"
+        version_file.write_text(version + "\n", encoding="ascii", newline="\n")
+        payload.append(version_file)
+        deployment = [
+            Path("deploy/podman.sh"),
+            Path("deploy/verify-podman-pulls.sh"),
+            Path("deploy/bootstrap.sh"),
+            Path("deploy/compose.yaml"),
+            Path("deploy/compose.cuda-agent.yaml"),
+            *sorted(Path("deploy/quadlet").glob("*")),
+        ]
+        for source in deployment:
+            if not source.is_file():
+                continue
+            bundled = dst / source
+            bundled.parent.mkdir(parents=True, exist_ok=True)
+            bundled.write_bytes(source.read_bytes())
+            payload.append(bundled)
     go_root = Path(subprocess.check_output(["go","env","GOROOT"], text=True).strip())
     go_license = dst / "LICENSE-Go.txt"
     go_license.write_bytes((go_root / "LICENSE").read_bytes())
@@ -52,9 +71,9 @@ for target in ("windows", "linux"):
         archive = out / (name + ".tar.gz")
         with archive.open("wb") as raw, gzip.GzipFile(filename="",mode="wb",fileobj=raw,mtime=0) as gz, tarfile.open(fileobj=gz, mode="w") as tar:
             for p in payload:
-                info = tarfile.TarInfo(name + "/" + p.name)
+                info = tarfile.TarInfo(name + "/" + p.relative_to(dst).as_posix())
                 info.size = p.stat().st_size
-                info.mode = 0o755 if p.name in tools else 0o644
+                info.mode = 0o755 if p.name in tools or p.suffix == ".sh" else 0o644
                 with p.open("rb") as src:
                     tar.addfile(info,src)
         with tarfile.open(archive) as tar:

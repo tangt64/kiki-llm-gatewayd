@@ -2,6 +2,13 @@
 
 **한국어** · [English](TODO.en.md)
 
+## v0.20.0-beta.9 · 공개 마감
+
+- [x] Dustbox 데모 스트리밍, 대기열·요청 제한, 성능 표시, 장애 이력 및 대화 복원 배포.
+- [ ] 24시간 시험 집계와 한영 진행 기록 대조.
+- [ ] Windows·Linux 배포 파일, 서명·체크섬과 GHCR 이미지 5종·SBOM 검증 및 GitHub·Gitea 공개.
+- beta.9 공개 뒤 작업을 잠시 중단한다. 정식판 날짜는 미정이다.
+
 ## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (공개 베타)
 
 - [x] RTX 3070과 Qwen3-8B의 GGUF 반복층 수, Vulkan 백엔드, CUDA 미사용 및 메모리 확인.

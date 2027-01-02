@@ -2,6 +2,13 @@
 
 [한국어](TODO.md) · **English**
 
+## v0.20.0-beta.9 · Release gate
+
+- [x] Deploy Dustbox streaming, the queue and session quotas, performance metrics, connection history and chat restoration.
+- [ ] Reconcile the 24-hour summary with both progress documents.
+- [ ] Verify Windows and Linux packages, signatures, checksums, five GHCR images and SBOMs, then publish on GitHub and Gitea.
+- Pause after publishing beta.9. A stable release date has not been set.
+
 ## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
 
 - [x] Verify Qwen3-8B block count, RTX 3070 Vulkan backend, absence of CUDA and process memory.

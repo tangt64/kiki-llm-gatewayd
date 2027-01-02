@@ -2,7 +2,7 @@
 Description=KIKI gateway
 
 [Container]
-Image=ghcr.io/tangt64/kiki-gateway:v0.20.0-beta.8
+Image=ghcr.io/tangt64/kiki-gateway:v0.20.0-beta.9
 Network=kiki.network
 EnvironmentFile=%h/.config/kiki/gateway.env
 Environment=KIKI_REMOTE_COORDINATOR=1

@@ -2,6 +2,16 @@
 
 **한국어** · [English](README.en.md)
 
+[Podman 빠른 시작](BETA.md#podman으로-빌드하고-실행하기) · 이미지 5종 빌드, 기존 llama.cpp 연결, 별도 관리형 CPU 데모.
+
+### v0.20.0-beta.9 후보
+
+Dustbox에서 Qwen3-8B 스트리밍과 대기열, 세션 제한, VRAM, 연결 이력, 데스크톱 채팅 창 및 복원 코드로 기기 간 대화 이어가기를 제공한다. 공식 배포 파일·이미지 공개는 24시간 운영 결과와 릴리스 검증을 완료한 뒤 진행한다.
+
+### [Dustbox 실시간 데모](https://www.dustbox.kr/project-gateway.html)
+
+자동 발급되는 demo 세션은 상태 조회와 Qwen3-8B 채팅만 허용한다. Windows 작업 `KIKI Gateway Dustbox Boot`는 로그인 전 부팅 시 시작하도록 설정했으며 일반 사용자 권한(S4U)으로 Gateway와 SSH 릴레이를 감시한다. 기존 llama.cpp 서버가 별도로 가동 중이어야 한다. [복구 시험 결과](PROGRESS.md)를 참고한다.
+
 [자동 TLS 설정](BETA.md)에서 가입 토큰만으로 노드를 연결하는 방법을 확인할 수 있다. 워커 화면에 인증서 상태·만료·갱신 일정이 표시된다.
 
 **v0.20.0-beta.2** · [일회용 노드 가입 및 TLS 1.3 설정](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.md). 워커 화면에서 가입 토큰을 발급·폐기하고 암호화 연결을 확인한다.

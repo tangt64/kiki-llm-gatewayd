@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIKI LLM Gateway · Dustbox</title>
+<link rel="icon" href="/classic-art/gateway-cat.svg">
+<script defer src="/classic-art/gateway-chat-sync1.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fc;color:#172645;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}main,header{width:min(1024px,94%);margin:auto}header,nav,form,.line{display:flex;align-items:center;gap:12px}header,.line{justify-content:space-between}header{padding:24px 0}a{color:#334a89;text-decoration:none}h1{letter-spacing:-1px;font-size:clamp(18px,3vw,26px)}h2{font-size:17px;margin:0}small,time,footer{color:#526480;font-size:13px}.tag{background:#e2eaff;color:#2442a3;padding:5px 12px;border-radius:20px;font-weight:600}.ok{background:#ddf9ed;color:#076442}main{display:grid;grid-template-columns:32% 1fr;gap:18px}section,aside{background:white;border:1px solid #dbe2f1;border-radius:16px;padding:22px;min-width:0}section{display:flex;flex-direction:column}dl{margin:18px 0}dt{color:#566885;font-size:13px}dd{margin:3px 0 14px;border-bottom:1px solid #edf0f7;padding-bottom:12px;font-weight:600}#log{height:clamp(290px,53vh,650px);overflow:auto;padding:12px 0;flex:auto}.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 15px;border-radius:14px;background:#f0f4fa;width:fit-content;max-width:93%}.me{background:#2854dc;color:white;margin-left:auto}textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px solid #cbd6ec}textarea{flex:1;min-width:0;resize:vertical}button{background:#2854dc;color:white;border:none;cursor:pointer}button:disabled{opacity:.45}#clear{background:white;color:#344970;border:1px solid #dbe2f1;padding:5px 10px}footer{padding:12px 0 0}#note{min-height:24px;color:#915120}nav{flex-wrap:wrap} @media(max-width:690px){main{display:flex;flex-direction:column}header{flex-wrap:wrap;gap:0;padding:6px 0 12px}dl{display:grid;grid-template-columns:40% 60%;margin:8px 0}dd{margin:0;padding:2px;border:none}section,aside{padding:14px}#log{height:32vh}}
+</style></head><body>
+<header><nav><img src="/classic-art/gateway-cat.svg" width="42" alt=""><h1>KIKI LLM Gateway</h1></nav><nav><a href="/">Dustbox</a><a href="https://github.com/tangt64/kiki-llm-gatewayd">GitHub</a><span id="user" class="tag">…</span></nav></header>
+<main><aside><div class="line"><h2 data-en="Workers & placement">워커 및 배치</h2><span id="state" class="tag">…</span></div>
+<p id="relay-status" role="status"></p><dl id="stats"></dl><time></time><footer data-en="Transformer block counts exclude the output layer. Placement is shown only when verified.">반복층 수에는 출력층이 포함되지 않습니다. 확인된 배치만 표시합니다.</footer>
+<details id="incidents" open><summary data-en="Connection history">연결 이력</summary>
+<ul id="history" style="max-height:12em;overflow:auto" aria-label="Connection history"><li data-en="No history available yet">아직 조회한 이력이 없습니다</li></ul></details></aside>
+<section><div class="line"><h2>Qwen3-8B</h2><button id="clear" data-en="Clear chat">대화 지우기</button></div>
+<small id="rate" aria-label="Tokens per second"></small><div id="log" role="log"></div><div role="status" id="note"></div>
+<form><textarea aria-label="Message" required maxlength="500" rows="2"></textarea><button disabled data-en="Send">전송</button></form>
+<footer data-en="Shared demo · Up to 500 characters per message. Do not enter private data.">공용 데모 · 한 번에 500자까지 입력할 수 있습니다. 개인 정보는 입력하지 마세요.</footer>
+<footer id="chat-storage" data-en="Recent conversations and drafts stay in this browser profile after the tab closes. Clear chat removes both.">탭을 닫아도 최근 대화와 작성 중인 메시지는 이 브라우저 프로필에 저장됩니다. 공용 PC에서는 대화 지우기를 사용하세요.</footer>
+<details id="cloud-chat">
+ <summary data-en="Continue on another device">다른 기기에서 이어가기</summary>
+ <p data-en="Server storage is optional. Anyone with your recovery code can access the conversation. The server copy expires after 30 days without a save.">서버 저장은 선택 사항입니다. 복원 코드를 가진 사람은 대화를 볼 수 있습니다. 마지막 저장 후 30일이 지나면 서버 사본이 만료됩니다.</p>
+ <label><span data-en="Recovery code">복원 코드</span>
+ <input id="cloud-code" type="password" autocomplete="off" spellcheck="false" maxlength="43" style="max-width:100%;font:inherit"></label>
+ <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
+ <button type="button" id="cloud-create" data-en="Save to server">서버에 저장</button>
+ <button type="button" id="cloud-restore" data-en="Restore conversation">대화 불러오기</button>
+ <button type="button" id="cloud-show" hidden data-en="Show code">코드 보기</button>
+ <button type="button" id="cloud-unlink" hidden data-en="Unlink this device">이 기기 연결 해제</button>
+ </div><p id="cloud-status" role="status"></p>
+</details></section></main></body></html>

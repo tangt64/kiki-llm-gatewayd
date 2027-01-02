@@ -4,6 +4,17 @@
 
 **beta.2 추가 변경** · 자동 TLS, 단일 토큰 가입, 인증서 만료·갱신 상태 및 새 고양이 노드 아이콘을 추가했다.
 
+## v0.20.0-beta.9 · 공개 후보
+
+24시간 공개 시험에서 288건 모두 성공했다. 첫 텍스트 p50/p95는 424/789 ms, 생성 처리량은 42.77/56.46 tok/s였다. 가용 VRAM은 23–682 MiB(286건), 장애 전환은 0건이었다.
+
+- Dustbox 데모에서 실시간 채팅, 세션별 한도, 대기열과 성능 지표를 제공한다.
+- 공유 서버와 SSH 릴레이 상태를 구분하고 장애·복구 이력을 저장한다. 채팅 창은 Dustbox 데스크톱 안에서 열린다.
+- 로컬 대화 복원과 복원 코드로 다른 기기에서 서버 대화를 불러오는 기능을 제공한다.
+- CPU·GPU별 반복층 수와 출력층은 현재 운영 로그로 확인 가능한 경우에만 표시한다.
+- Linux 배포 파일에 Podman 빠른 시작, Compose·Quadlet과 이미지 pull 검증 명령을 포함한다.
+- [24시간 운영 기록](PROGRESS.md). 시험 결과와 검증된 파일·이미지 목록은 공개 시 추가한다.
+
 ## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (공개 베타)
 
 2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)

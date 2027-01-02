@@ -2,6 +2,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 engine=${ENGINE:-podman}
+format=()
+if [[ ${engine##*/} == podman ]]; then format=(--format=docker); fi
 ctx=$(mktemp -d)
 trap 'rm -rf "$ctx"' EXIT
 archive=${RUNTIME_ARCHIVE:-$ctx/runtime.tar.gz}
@@ -12,7 +14,8 @@ echo "48a6e10175d3152ee76dc8c7a9c591a72700addc8b833c118621227909541a89  $archive
 mkdir "$ctx/runtime"
 tar xzf "$archive" --strip-components=1 -C "$ctx/runtime"
 cp LICENSE THIRD_PARTY_NOTICES.md "$ctx/"
-cp "${GO_LICENSE:-$(go env GOROOT)/LICENSE}" "$ctx/LICENSE-Go.txt"
+license=$(bash deploy/go-license.sh)
+cp "$license" "$ctx/LICENSE-Go.txt"
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$ctx/" ./cmd/kiki-{gatewayd,coordinator,agent,worker,demo}
 for component in gateway coordinator agent demo; do
  extra=()
@@ -23,5 +26,5 @@ for component in gateway coordinator agent demo; do
    cp -a "$CUDA_RUNTIME_DIR" "$ctx/runtime"
    extra=(--build-arg "AGENT_BASE=${CUDA_BASE:?provide a compatible CUDA runtime image}")
  fi
- "$engine" build "${extra[@]}" --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.8}" -f "deploy/Containerfile.$component" "$ctx"
+ "$engine" build "${format[@]}" "${extra[@]}" --platform linux/amd64 -t "${PREFIX:-localhost}/kiki-$component:${TAG:-v0.20.0-beta.9}" -f "deploy/Containerfile.$component" "$ctx"
 done

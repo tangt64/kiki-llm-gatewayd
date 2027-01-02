@@ -1,7 +1,45 @@
-# KIKI LLM Gateway v0.20.0-beta.8
+# KIKI LLM Gateway v0.20.0-beta.9
 한국어 · [English](BETA.en.md)
 
 **로컬 평가용 공개 베타**입니다. 개발용 PC 한 대에서 GGUF 모델을 실행합니다. 운영 배포, 인터넷 공개 및 여러 물리 노드 간 성능 보장은 범위 밖입니다.
+
+## Podman으로 빌드하고 실행하기
+
+Linux amd64에서 Podman, Bash, curl, OpenSSL, Python 3를 사용한다. 소스 빌드에는 Go 1.24 이상과 C 컴파일러가 필요하다. 관리형 데모에는 Podman Compose 공급자도 필요하다.
+
+```bash
+bash deploy/podman.sh build
+```
+
+현재 소스 버전으로 `localhost/kiki-gateway`, `kiki-coordinator`, `kiki-agent`, `kiki-agent-cuda`, `kiki-demo` 이미지를 만든다. 각 역할의 정의는 `deploy/Containerfile.*`에 있다. CUDA Agent는 기존 추론 서버의 CUDA 상태를 관찰하는 이미지다. 공식 공개 뒤에는 Linux 압축 파일을 풀고 다음 명령으로 이미지를 받을 수 있다. 압축 파일의 `deploy/podman.sh`는 해당 공개 버전과 GHCR을 기본값으로 사용한다. 소스 체크아웃에서는 `PREFIX=ghcr.io/tangt64 TAG=<공개된-버전>`으로 같은 이미지를 선택할 수 있다.
+
+```bash
+for role in gateway coordinator agent agent-cuda demo; do
+  podman pull "ghcr.io/tangt64/kiki-$role:v0.20.0-beta.9"
+done
+```
+
+### 기존 llama.cpp에 연결
+
+```bash
+KIKI_SHARED_PORT=19328 KIKI_LLAMA_PORT=19326 \
+  KIKI_SHARED_MODEL=Qwen3-8B bash deploy/podman.sh shared-up
+bash deploy/podman.sh shared-status
+bash deploy/podman.sh shared-down
+```
+
+Gateway UI는 [로컬 19328번](http://127.0.0.1:19328/)에 열린다. Gateway만 실행하고 기존 llama.cpp를 사용한다. llama.cpp가 Podman을 실행하는 **같은 Linux 호스트**의 루프백에 있어야 한다. Windows에서 이미 llama.cpp를 사용 중이면 아래의 `start_shared.ps1` 절차를 사용한다. `shared-down`은 Gateway 컨테이너를 제거하고 대화 볼륨을 보존한다.
+
+### 별도 Linux 환경의 관리형 CPU 데모
+
+```bash
+bash deploy/podman.sh demo-init "$HOME/kiki-demo" /path/to/your-model.gguf
+bash deploy/podman.sh demo-up "$HOME/kiki-demo"
+bash deploy/podman.sh demo-status "$HOME/kiki-demo"
+bash deploy/podman.sh demo-down "$HOME/kiki-demo"
+```
+
+새 작업 디렉터리와 사용할 권한이 있는 GGUF를 지정한다. 첫 실행 때 전용 토큰, 인증서, 에이전트 가입 설정을 만든다. 데모는 [로컬 HTTPS 29443번](https://127.0.0.1:29443/)에 열리며 작업 디렉터리의 `demo.env`에 데모 토큰이 있다. 관리형 데모는 자체 추론 런타임이 필요한 별도 배포를 위한 경로다. 중지 후 다시 `demo-up` 하면 기존 상태 볼륨을 재사용한다.
 
 ## v0.20.0-beta.8 · Windows 공유 서버의 레이어와 GPU 관찰 (공개 베타)
 

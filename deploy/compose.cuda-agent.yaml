@@ -1,7 +1,7 @@
 # Standalone WSL observer. Do not layer this over compose.yaml.
 services:
   agent-cuda:
-    image: ${KIKI_CUDA_IMAGE:-ghcr.io/tangt64/kiki-agent-cuda:v0.20.0-beta.8}
+    image: ${KIKI_CUDA_IMAGE:-ghcr.io/tangt64/kiki-agent-cuda:v0.20.0-beta.9}
     network_mode: none
     read_only: true
     restart: unless-stopped

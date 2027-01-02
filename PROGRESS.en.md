@@ -2,6 +2,107 @@
 
 [한국어](PROGRESS.md) · **English**
 
+<!-- dustbox-soak:dustbox-soak-20270101-141328:start -->
+## Dustbox 24-hour public streaming test
+
+2027-01-01T05:13:28.838Z → 2027-01-02T05:13:28.838Z (UTC). One Qwen3-8B request every five minutes. First-token latency is measured from the public chat POST to the first visible text delta.
+
+| Metric | Result |
+|---|---|
+| Scheduled / attempted / successful / missed | 288 / 288 / 288 / 0 |
+| Failed / failure rate among attempted | 0 / 0.00% |
+| Failure breakdown | — |
+| First token p50 / p95 / max (ms) | 424 / 789 / 8374 |
+| Generation throughput p50 / p95 / max (tok/s) | 42.77 / 56.46 / 57.33 |
+| Free GPU VRAM min / p50 / max (MiB) | 23 / 383 / 682 |
+| Dedicated model VRAM min / p50 / max (MiB) | 5997 / 6093 / 6157 |
+
+Incident events combine the local SQLite journal and public status responses.
+
+No transitions were recorded in the test window.
+
+Raw samples and summary are stored locally in `bin/dustbox-soak-20270101-141328`.
+<!-- dustbox-soak:dustbox-soak-20270101-141328:end -->
+
+## 2027-01-01 · Podman quick start
+
+- `deploy/podman.sh` builds five images from the existing Containerfiles. It adds shared mode for an existing llama.cpp and a managed CPU demo path for separate Linux deployments.
+- The build resolves the Rocky-9 Go license location and preserves Gateway and CUDA Agent image health checks in Podman builds.
+- Podman 5.8.2 built the Gateway, Coordinator, Agent, CUDA Agent and Demo images locally. A test HTTP fixture verified shared Gateway startup and the status API. The chat volume remained after container removal. Managed demo workspace creation and Compose configuration validation passed. The CUDA Agent image was checked for the absence of llama.cpp executables.
+- No new managed-model or CUDA inference was started. The existing Windows llama.cpp and 24-hour Dustbox run continued. The PC and WSL were not restarted. [Podman instructions](BETA.en.md#build-and-run-with-podman)
+
+The beta.9 Linux candidate now bundles the quick start, Compose and Quadlet files, and the Podman pull verification script. The extracted archive passed checks for the GHCR and beta.9 defaults and Compose configuration. The rebuilt candidate passed checksum and four detached signature checks. Anonymous GHCR pull verification is scheduled as part of publication after the 24-hour run.
+
+## 2027-01-01 · Shared server layer placement check
+
+The running Windows llama.cpp instance (PID 49148) logged the Qwen3-8B load, RTX 3070 Vulkan device enumeration, and the listener on loopback port 19326 in `model.err`. The startup window contained no `assigned to device`, `offloaded X/Y layers`, or output-layer offload messages. Gateway reported 36 transformer blocks and could not associate the startup log with verified placement for this instance (`log_matched=false`). Actual CPU and GPU block counts and the output device remain unverified.
+
+Dustbox release `gateway-placement-01` displays total, CPU and GPU transformer blocks and the output device separately. The live Korean and English pages displayed 36 and three unknown values. A browser fixture confirmed that zero GPU blocks and a CPU output layer render correctly. The fixture values are test data.
+
+The relay source forwards `output` on the next normal relay load. Only static UI assets were deployed during the 24-hour run. The llama.cpp process, relay, PC and WSL were not restarted.
+
+### Additional checks without restarting
+
+The running build `b9354-9777256c3` was checked through read-only loopback endpoints. `GET /props` returned model and generation settings, `GET /v1/models` returned model metadata, and `GET /slots` returned request slot and token-processing state. None exposed per-device block counts or the output-layer device. `GET /metrics` returned HTTP 501. The metric list for this build also contains no layer placement metrics. [Server documentation for this build](https://github.com/ggml-org/llama.cpp/blob/9777256c3130fa3201327bfab44bae187f7caea2/tools/server/README.md)
+
+The running command line has no explicit device layer count. GPU activity and VRAM readings cannot identify per-layer placement. No read-only path was found that verifies the exact counts or output-layer device on this running instance. Dustbox continues to show 36 total transformer blocks and unknown device placement. The 24-hour collection and completion check remain active. Server settings and the public deployment were left as they were.
+
+## 2027-01-01 · Dustbox connection monitoring and incident history
+
+- The Windows bridge checks the existing llama.cpp server's `/health` and `/v1/models` endpoints every three seconds. Two consecutive failures mark the model offline. Requests resume when Qwen3-8B is available again. The monitor has no model process lifecycle controls.
+- SSH round-trip signals run every five seconds. The bridge retries 12 seconds after a disconnect. The Korean and English UIs show model and relay status separately.
+- Windows stores up to 1,000 transitions in `bin/dustbox-health.sqlite3`. The UI displays the latest 20. An open tab keeps the last fetched history during an outage and refreshes it after reconnecting.
+- Release `gateway-health-01` verified the current manifest, archive, Nginx policy and existing asset hashes. Automatic restoration and manual rollback remain available, and backup hashes were checked.
+
+One controlled stop of the dedicated remote relay container was performed with the public Dustbox UI open in Chrome. From sending the stop command, the browser showed the outage at 5.4 s and recovered status and history at 22.5 s. These readings include command execution and browser polling. The persisted interval from relay disconnect to the next confirmed round trip was 13.54 s. Reopening SQLite and reloading the browser preserved the same events. The English UI displayed the incident, and Qwen3-8B answered `43` after recovery.
+
+Model failure and recovery detection were verified with injected probe results. The single production llama.cpp process remained on PID 49148. The PC and WSL were not restarted.
+
+## v0.20.0-beta.9 · Dustbox demo streaming
+
+- Chat streams as NDJSON. The UI displays the generation token count and tokens per second reported by llama.cpp.
+- One request generates at a time, with four FIFO waiting slots. Each automatically issued demo session may have one outstanding request and three accepted requests per rolling minute.
+- The queue timeout is 45 seconds. Disconnecting while queued frees the slot. A request already generating holds the inference slot until it finishes.
+- NVIDIA host telemetry supplies free and total VRAM. Gateway process telemetry supplies the separate model VRAM reading.
+
+With approval, the existing single Windows Qwen3-8B instance was restored. Five of six concurrent demo sessions streamed to completion through a local relay connected to the Gateway. The sixth received HTTP 429. First visible text arrived in 0.32–6.82 s. Requests completed in 1.68–8.54 s. The model reported 50.2–50.6 tok/s. Three sequential requests from one session completed and the fourth received HTTP 429. The RTX 3070 reported 563 / 8192 MiB free and total, with 5981 MiB dedicated to the model process. The PC and WSL were not restarted.
+
+Dustbox still runs the previous relay. The UAC prompt for replacing the session 0 relay was canceled. Page deployment stopped when the active release differed from the expected baseline. Automatic approval review rejected a retry that relaxed integrity checks. The metrics above are from the local relay with the real model. Public streaming remains unverified.
+
+[Load test script](deploy/dustbox/load_test.py).
+
+### Public Dustbox verification · 2027-01-01
+
+- After UAC approval, replaced the demo relay in Windows session 0. The single shared Qwen3-8B server remained on PID 49148. Neither the PC nor WSL was restarted.
+- Verified the `dg-policy-01` manifest, archive, Nginx configuration and existing file hashes before publishing three demo assets as `gateway-beta9-04`. Preserved automatic recovery and manual rollback. Checked the saved manifest, Nginx configuration and both prior page hashes. No live rollback was performed.
+- Sent six concurrent requests from separate Chrome demo sessions over public HTTPS. Five streamed multiple text chunks and timing updates through completion. The sixth returned HTTP 429 because the queue was full. Maximum queue position was four.
+- First text arrived in 3.50–14.99 seconds and completion took 8.03–17.08 seconds. This was one run and includes queueing and network time. llama.cpp reported 33.9–34.7 generation tokens/s.
+- Three requests completed in one session and the fourth returned HTTP 429 for the session quota. Verified the VRAM display in both languages. The RTX 3070 reported 354 / 8192 MiB free and total, with 6029 MiB dedicated to the model process. Verified chat and throughput updates in the Korean UI.
+
+## 2026-12-31 · Pre-sign-in startup
+
+After UAC approval, registered `KIKI Gateway Dustbox Boot` with a Windows boot trigger. The task uses limited S4U privileges and the built-in Windows PowerShell. The old logon task is disabled. Reinstall from an elevated PowerShell on the configured host with `./deploy/dustbox/install.ps1 -Mode Startup`. Keep only one watchdog enabled.
+
+We manually started the scheduled task without rebooting. After stopping the existing Gateway and Python relay individually, the watchdog launched both in noninteractive session 0. The SSH client also ran in session 0. The original process probe timed out because it required a command-line match across sessions. We verified the new processes by parent PID, session and watchdog logs, then confirmed readiness via Dustbox. A fresh demo session answered 23 + 38 with 61.
+
+The only llama.cpp process remained PID 29804 in session 1. The task never starts it. Chat after a cold boot depends on that shared server becoming available separately. Neither Windows nor WSL was restarted, so actual boot-trigger timing remains untested.
+
+## 2026-12-31 · Dustbox recovery on Windows
+
+[Installer](deploy/dustbox/install.ps1) and [watchdog](deploy/dustbox/watch.ps1) run under the current user. Windows denied boot-trigger registration without elevation. The installed logon task adopted both running processes. No PC reboot or WSL restart was performed.
+
+| Forced exit | Replacement observed | Public status ready |
+|---|---:|---:|
+| Gateway | 3.38 s | 7.95 s |
+| Python relay | 1.43 s | 8.15 s |
+| SSH connection | 13.93 s | 15.18 s |
+
+One run per fault. Timings include polling and network delay. Fresh demo sessions checked readiness after the five-second status cache expired. A subsequent public chat answered 31 + 16 with 47. The shared Windows llama.cpp PID remained 29804 throughout.
+
+The watchdog checks exact launch arguments every four seconds with a 15-second launch cooldown. Gateway tokens rotate on restart. The relay retries after 12 seconds and sends heartbeats every ten seconds. The remote relay exits after over 60 seconds without a heartbeat. A relay restart invalidates demo sessions. The UI signs in again, but in-flight requests may need resubmission.
+
+The untracked bin/dustbox-host.json stores host-specific launch arguments. Keep it private. Check bin/dustbox-watch.log and Get-ScheduledTask for diagnostics. Logon mode was superseded by the boot task above. The installer requires the original gateway and relay processes on first setup. It never starts llama.cpp.
+
 ## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
 
 ### 2026-12-30 · Release verification

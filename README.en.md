@@ -2,6 +2,16 @@
 
 [한국어](README.md) · **English**
 
+[Podman quick start](BETA.en.md#build-and-run-with-podman) covers building all five images, connecting an existing llama.cpp server and running a separate managed CPU demo.
+
+### v0.20.0-beta.9 candidate
+
+Dustbox provides Qwen3-8B streaming, queueing, session limits, VRAM reporting, connection history, a desktop chat window, and cross-device chat through a recovery code. Official packages and images are pending the 24-hour run and release verification.
+
+### [Dustbox live demo](https://www.dustbox.kr/project-gateway.html)
+
+An automatic demo session allows status checks and Qwen3-8B chat only. The Windows task `KIKI Gateway Dustbox Boot` is configured to start at boot before sign-in (S4U, limited privileges). It supervises the Gateway and SSH relay. The existing llama.cpp server must be available separately. See [recovery tests](PROGRESS.en.md).
+
 [Automatic TLS setup](BETA.en.md) covers single-token enrollment and the certificate status, expiry and renewal schedule in Workers.
 
 **v0.20.0-beta.2** · [Single-use enrollment and TLS 1.3 setup](https://github.com/tangt64/kiki-llm-gatewayd/blob/v0.20.0-beta.2/BETA.en.md). Issue and revoke grants and inspect encrypted connections in Workers.

@@ -1,7 +1,45 @@
-# KIKI LLM Gateway v0.20.0-beta.8
+# KIKI LLM Gateway v0.20.0-beta.9
 [한국어](BETA.md) · English
 
 This public evaluation beta runs GGUF models on one development PC. Production, public Internet access and performance across physical hosts remain outside the tested scope.
+
+## Build and run with Podman
+
+Use Linux amd64 with Podman, Bash, curl, OpenSSL and Python 3. Building from source also requires Go 1.24+ and a C compiler. The managed demo needs a Podman Compose provider.
+
+```bash
+bash deploy/podman.sh build
+```
+
+This builds five images for the current source version. They are `localhost/kiki-gateway`, `kiki-coordinator`, `kiki-agent`, `kiki-agent-cuda` and `kiki-demo`. Their definitions are in `deploy/Containerfile.*`. The CUDA Agent image observes an existing inference server. After publication, extract the Linux archive and pull the images with the commands below. Its bundled `deploy/podman.sh` defaults to GHCR and the packaged version. From a source checkout, set `PREFIX=ghcr.io/tangt64 TAG=<published-version>` to select the same images.
+
+```bash
+for role in gateway coordinator agent agent-cuda demo; do
+  podman pull "ghcr.io/tangt64/kiki-$role:v0.20.0-beta.9"
+done
+```
+
+### Connect to an existing llama.cpp server
+
+```bash
+KIKI_SHARED_PORT=19328 KIKI_LLAMA_PORT=19326 \
+  KIKI_SHARED_MODEL=Qwen3-8B bash deploy/podman.sh shared-up
+bash deploy/podman.sh shared-status
+bash deploy/podman.sh shared-down
+```
+
+The Gateway UI opens on [loopback port 19328](http://127.0.0.1:19328/). This starts the Gateway and uses the existing llama.cpp instance. llama.cpp must be reachable on the loopback interface of the **same Linux host running Podman**. For an existing Windows llama.cpp server, use `start_shared.ps1` below. `shared-down` removes the Gateway container and keeps its chat volume.
+
+### Managed CPU demo on a separate Linux deployment
+
+```bash
+bash deploy/podman.sh demo-init "$HOME/kiki-demo" /path/to/your-model.gguf
+bash deploy/podman.sh demo-up "$HOME/kiki-demo"
+bash deploy/podman.sh demo-status "$HOME/kiki-demo"
+bash deploy/podman.sh demo-down "$HOME/kiki-demo"
+```
+
+Provide a new directory and a GGUF you are authorized to use. The first startup creates dedicated credentials, certificates and agent enrollment settings. The demo opens on [loopback HTTPS port 29443](https://127.0.0.1:29443/). Its token is in `demo.env` in the private working directory. This managed demo is intended for a separate deployment that needs its own inference runtime. Running `demo-up` after shutdown reuses the state volumes.
 
 ## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
 

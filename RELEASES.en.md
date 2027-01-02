@@ -4,6 +4,17 @@
 
 **Additional beta.2 changes** · Automatic TLS, single-token enrollment, certificate expiry and renewal status, and the new cat and nodes icon.
 
+## v0.20.0-beta.9 · Release candidate
+
+All 288 public streaming requests succeeded over 24 hours. First text p50/p95 was 424/789 ms and throughput was 42.77/56.46 tok/s. Free VRAM was 23–682 MiB (286 samples). No incident transitions were recorded.
+
+- The Dustbox demo provides live chat, session quotas, queueing and performance metrics.
+- It displays shared-server and SSH relay status separately and records connection transitions. Chat opens in a Dustbox Desktop window.
+- Local chat reopens in the browser. Recovery codes allow users to restore a server conversation on another device.
+- CPU and GPU transformer block counts and output placement appear when supported by the running server’s logs.
+- The Linux archive includes Podman quick start, Compose and Quadlet files, and a command to verify image pulls.
+- [24-hour test](PROGRESS.en.md). Results and verified packages and images will be added when the release is published.
+
 ## v0.20.0-beta.8 · Layer and GPU inspection on a shared Windows server (public beta)
 
 2026-12-30 · [GitHub](https://github.com/tangt64/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [Gitea](https://git.vlab.dustbox.kr/terminal-lab/kiki-llm-gatewayd/releases/tag/v0.20.0-beta.8) · [roles.txt](docs/releases/v0.20.0-beta.8/roles.txt) · [SHA256SUMS](docs/releases/v0.20.0-beta.8/SHA256SUMS)
